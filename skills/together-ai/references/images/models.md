@@ -11,7 +11,7 @@
 
 ## Complete Model Table
 
-Serverless image models as of 2026-10-07 (source: [Serverless models](https://docs.together.ai/docs/serverless/models)). If a listed model returns an unavailable error, treat the runtime response and the [deprecations page](https://docs.together.ai/docs/deprecations) as the source of truth. Partner-hosted models (for example FLUX.2) return 403 `third_party_data_sharing_blocked` unless the organization enables third-party data sharing. FLUX.1 [schnell], FLUX.1 [dev], Imagen 4.0, HiDream, DreamShaper, and SD 3 Medium are no longer listed.
+Serverless image models as of 2026-10-07 (source: [Serverless models](https://docs.together.ai/docs/serverless/models)). If a listed model returns an unavailable error, treat the runtime response and the [deprecations page](https://docs.together.ai/docs/deprecations) as the source of truth. Every serverless image model is [passthrough](https://docs.together.ai/docs/serverless/models#passthrough-models): with zero data retention (default for new orgs) they return 403 `third_party_data_sharing_blocked` until an admin turns on **Prompt storage**, then **Passthrough models**. FLUX.1 [schnell], FLUX.1 [dev], Imagen 4.0, HiDream, DreamShaper, and SD 3 Medium are no longer listed.
 
 | Organization | Model | API String | Default Steps |
 |-------------|-------|-----------|--------------|
@@ -113,15 +113,14 @@ Image models bill one of two ways; the **Unit** column of the
 [serverless catalog](https://docs.together.ai/docs/serverless/models#image-models) says which
 ([How image models bill](https://docs.together.ai/docs/serverless/overview#how-image-models-bill)).
 
-- **By megapixel** (models Together serves directly, such as FLUX1.1 [pro], FLUX.1 Kontext, and
-  FLUX.2 [max]): cost scales with output megapixels, and is scaled up when you exceed the
-  model's default step count.
+- **By megapixel** (for example FLUX1.1 [pro], FLUX.1 Kontext, and FLUX.2 [max]): cost scales with
+  output megapixels, and is scaled up when you exceed the model's default step count.
 
   ```
   MP = Width x Height / 1,000,000
   Cost ~= MP x Price_per_MP   (higher when steps exceed the default)
   ```
 
-- **By image, estimated** (provider-hosted models, which is most of them): the provider's own
-  per-request charge is passed through, and varies with resolution and quality. Generate one
+- **By image, estimated** (most models; third-party provider charge): the catalog quotes an
+  estimate for one image, and the real cost varies with resolution and quality. Generate one
   image at the target settings to see the real cost before a large run.

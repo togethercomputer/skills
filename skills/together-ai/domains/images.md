@@ -29,10 +29,9 @@ FLUX.2 models reject `image_loras`. A LoRA-adapted image model needs a dedicated
 - Kontext and FLUX.2 [pro]/[flex] take one source image via `image_url`; `reference_images`
   (several images) works on FLUX.2 pro/dev/flex, Gemini 3 Pro Image, and Flash Image 2.5.
 - Generate-then-edit: generate an image, pass its URL as `image_url` to Kontext, save both.
-- A 403 `third_party_data_sharing_blocked` means the organization must enable third-party data
-  sharing. On 2026-10-26 every serverless image model tried (FLUX.2 and FLUX.1.1, Qwen Image, SDXL,
-  Juggernaut, Flash Image, GPT Image, Seedream) returned it with sharing off, so ask the user to
-  enable it rather than switching models.
+- Every serverless image model is passthrough. A 403 `third_party_data_sharing_blocked` means the
+  organization still has zero data retention (default for new orgs). Ask an admin to turn on
+  **Prompt storage**, then **Passthrough models**, rather than switching models (see `SKILL.md`).
 - Set `seed` when the user needs reproducible output.
 
 ## Open next
@@ -41,7 +40,7 @@ FLUX.2 models reject `image_loras`. A LoRA-adapted image model needs a dedicated
 |---|---|---|---|
 | [scripts/images/generate_image.py](scripts/images/generate_image.py) (.ts) | 164 | text-to-image, variations, base64 save, FLUX.2 options, format-safe saving | generating images |
 | [scripts/images/kontext_editing.py](scripts/images/kontext_editing.py) | 198 | Kontext edits by aspect ratio, style transfer, generate-then-edit chain (Example 7) | editing an image |
-| [references/images/models.md](references/images/models.md) | 127 | full serverless image catalog, editing and reference-image support, recommended picks, dimensions, FLUX pricing formula | choosing a model or size |
+| [references/images/models.md](references/images/models.md) | 126 | full serverless image catalog (all passthrough), editing and reference-image support, recommended picks, dimensions, pricing formula | choosing a model or size |
 | [references/images/api-reference.md](references/images/api-reference.md) | 302 | all parameters, Kontext, reference images, steps and dimension guides, feature matrix, troubleshooting | a parameter or error not covered above |
 
 ## Docs
