@@ -67,12 +67,13 @@ calling the API from the user's own code is `chat-completions` or `images`. A ta
   request with `max_tokens=1` confirms a model in one call. `client.models.list()` and
   `tg models public` cannot confirm serverless availability: in SDK 3.x the first lists your
   project's own models, and the second lists only a curated subset.
-- **Do not retry errors that cannot succeed.** 400 non-serverless model, 401, 402
-  `insufficient balance` (account-wide; another model will not help), 403, and 404 need a different
-  input or a human. A 403 `third_party_data_sharing_blocked` means the organization must enable
-  third-party data sharing for that partner-hosted model (for example FLUX.2 or Qwen Plus). Retry
-  only 429, 5xx, and a 409 `endpoint_not_ready` (next rule), with backoff, a few times, then
-  report.
+- **Do not retry errors that cannot succeed.** 400 non-serverless model, 400
+  `streaming_required` (passthrough chat needs `stream=True`), 401, 402 `insufficient balance`
+  (account-wide; another model will not help), 403, and 404 need a different input or a human. A
+  403 `third_party_data_sharing_blocked` means the model is [passthrough](https://docs.together.ai/docs/serverless/models#passthrough-models)
+  and the organization still has zero data retention (the default for new orgs). An admin must turn
+  on **Prompt storage**, then **Passthrough models**, in organization privacy settings. Retry only
+  429, 5xx, and a 409 `endpoint_not_ready` (next rule), with backoff, a few times, then report.
 - **On your own dedicated endpoint, `endpoint_not_ready` depends on the status code.** HTTP 409
   means no deployment on the endpoint is ready yet: retry with a short backoff. It can continue
   briefly after a deployment reports `READY`. HTTP 400 means every deployment is stopped: restart
