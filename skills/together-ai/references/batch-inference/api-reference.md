@@ -241,6 +241,8 @@ curl -X GET "https://api.together.xyz/v1/batches" \
 - `meta-llama/Llama-3.3-70B-Instruct-Turbo`
 - `openai/whisper-large-v3` (audio batches through `/v1/audio/transcriptions` and
   `/v1/audio/translations`)
+- `nvidia/parakeet-tdt-0.6b-v3` (audio batches through `/v1/audio/transcriptions` and
+  `/v1/audio/translations`)
 
 Most serverless models support batch processing through `/v1/chat/completions`; models not
 listed above run at standard rates. Batches can also target a dedicated endpoint, but the
