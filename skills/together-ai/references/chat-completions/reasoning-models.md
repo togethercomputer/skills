@@ -23,6 +23,7 @@ read both.
 
 | Model | API String | Type | Context | Tool Calling |
 |-------|-----------|------|---------|--------------|
+| MiniMax M3.1 Flash | `MiniMaxAI/MiniMax-M3.1-Flash` | Hybrid (on by default) | 1M | Yes |
 | Kimi K3 | `moonshotai/Kimi-K3` | Hybrid (on by default) | 1M | Yes |
 | DeepSeek V4 Pro 0813 | `deepseek-ai/DeepSeek-V4-Pro-0813` | Hybrid (on by default) | 1M | Yes |
 | GLM-5.2 | `zai-org/GLM-5.2` | Hybrid (on by default) | 512K | Yes |
