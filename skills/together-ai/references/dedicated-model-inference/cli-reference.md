@@ -41,7 +41,7 @@ tg endpoints
   deploy     Deploy a model: create endpoint + deployment + route traffic in one step
   ls         List endpoints in the project
   get        Get endpoint details (also the default command: tg endpoints ep_abc123)
-  update     Update a deployment: replica bounds, scaling metrics, traffic weight
+  update     Update a deployment: replica bounds, scaling, traffic weight, or detach from A/B/shadow
   rm         Smart-delete any endpoint/deployment/experiment/rollout by ID prefix
   events     List an endpoint's audit and lifecycle events
   ab         Start an A/B test (creates the variant deployment)
@@ -152,6 +152,9 @@ tg endpoints update dep_abc123 --traffic-weight 30
 
 # Take it out of rotation without scaling it down
 tg endpoints update dep_abc123 --traffic-weight 0
+
+# Remove a deployment from its A/B test or shadow experiment (no rollout)
+tg endpoints update dep_variant456 --detach
 ```
 
 | Flag | Description |
@@ -162,8 +165,9 @@ tg endpoints update dep_abc123 --traffic-weight 0
 | `--scaling-metric` / `--scaling-target` / `--scaling-percentile` | Autoscale on one metric: metric name + target, plus an optional percentile (`p50`/`p90`/`p95`/`p99`, latency metrics only). The CLI takes a single metric this way; the JSON `scaling_metrics` array is SDK/API-only (see api-reference.md, Scaling Metrics). |
 | `--traffic-weight` | Capacity weight in the endpoint's traffic split. Upserts just this deployment's entry; `0` stops routing to it. |
 | `--ab-percent` | A/B traffic percent for this variant deployment. Takes from or returns to the control only. |
+| `--detach` | Remove the deployment from its A/B test or shadow experiment. For A/B, a removed variant's percent goes to the control; deletes the test when the deployment is the control or fewer than two members would remain. For shadow, deletes the experiment when no targets remain. Can't combine with `--ab-percent`. With other flags, detach runs first and stays if the rest of the update fails. |
 | `--max-concurrent-requests-per-replica` | Updated maximum in-flight inference requests per replica. `0` means unlimited when the config limit is 1 or less. |
-| `--etag` | ETag for optimistic concurrency. Does not apply to `--ab-percent` or `--traffic-weight`. |
+| `--etag` | ETag for optimistic concurrency. Does not apply to `--ab-percent`, `--traffic-weight`, or `--detach`. |
 
 Notes:
 
@@ -216,10 +220,12 @@ with `Model ml_… not found`. Use the `ml_` ID only for a model that lives in y
 | `--config` | Config for the variant (auto-selected like `deploy`). |
 | `--name` | Variant deployment name (defaults to model name + suffix). |
 
-To ramp one variant, run `tg endpoints update <variant_dep_id> --ab-percent N`. Replacing the
-whole member set is SDK/API only (`ab_experiments.update` requires `update_mask="members"` + the
-current `etag` or it 400s — see [traffic-routing.md](traffic-routing.md)). End the test with
-`rm abx_...`.
+To ramp one variant, run `tg endpoints update <variant_dep_id> --ab-percent N`. To drop a variant
+without a rollout, run `tg endpoints update <variant_dep_id> --detach` (its percent goes to the
+control; the CLI deletes the whole test if the deployment is the control or fewer than two members
+would remain). Replacing the whole member set is SDK/API only (`ab_experiments.update` requires
+`update_mask="members"` + the current `etag` or it 400s — see
+[traffic-routing.md](traffic-routing.md)). End the test with `rm abx_...`.
 
 ## endpoints shadow (shadow experiments)
 
@@ -250,7 +256,9 @@ tg endpoints shadow --endpoint ep_abc123 \
 | `--window` | Sliding window for adaptive QPS observation (default 60s). |
 | `--name` | Shadow deployment name. |
 
-Pass `--rate` or `--target-qps` (one is required). Stop with `rm exp_...`.
+Pass `--rate` or `--target-qps` (one is required). To drop one shadow target without deleting the
+experiment, run `tg endpoints update <target_dep_id> --detach` (the CLI deletes the experiment if
+no targets remain). Stop the whole experiment with `rm exp_...`.
 
 ## models commands
 
