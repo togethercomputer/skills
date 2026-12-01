@@ -1,6 +1,6 @@
 ---
 name: together-ai
-description: "Together AI platform skill covering every product area: chat completions and streaming text generation, tool calling, structured outputs, reasoning and vision models; image generation and editing (FLUX, Kontext); video generation; text-to-speech and speech-to-text; embeddings and reranking; fine-tuning (LoRA, full, DPO, VLM, BYOM); batch inference; LLM-as-a-judge evaluations; code sandboxes; dedicated model inference (tg endpoints, deployments, autoscaling, traffic splits, model and LoRA uploads); dedicated containers (Sprocket, Jig); GPU clusters (Kubernetes, Slurm) with Kueue or Volcano scheduling; and TogetherLink (tlink, tclaude) for running Claude Code, Codex, OpenCode, or desktop apps on Together models. Reach for it whenever the user builds, debugs, deploys, trains, evaluates, or operates anything on Together AI, or mentions the together SDK, the tg CLI, TogetherLink, api.together.ai, TOGETHER_API_KEY, or a Together-hosted model id. The skill body routes each request to the matching domain guide."
+description: "Together AI platform skill covering every product area: chat completions and streaming text generation, tool calling, structured outputs, reasoning and vision models; image generation and editing (FLUX, Kontext); video generation; text-to-speech and speech-to-text; embeddings and reranking; fine-tuning (LoRA, full, DPO, VLM, BYOM); batch inference; code sandboxes; dedicated model inference (tg endpoints, deployments, autoscaling, traffic splits, model and LoRA uploads); dedicated containers (Sprocket, Jig); GPU clusters (Kubernetes, Slurm) with Kueue or Volcano scheduling; and TogetherLink (tlink, tclaude) for running Claude Code, Codex, OpenCode, or desktop apps on Together models. Reach for it whenever the user builds, debugs, deploys, trains, or operates anything on Together AI, or mentions the together SDK, the tg CLI, TogetherLink, api.together.ai, TOGETHER_API_KEY, or a Together-hosted model id. The skill body routes each request to the matching domain guide."
 ---
 
 # Together AI
@@ -38,7 +38,6 @@ only when it holds a detail you need. Paths are relative to this skill's directo
 | `domains/audio.md` | TTS (REST, streaming, WebSocket), transcription, translation, diarization, realtime STT |
 | `domains/embeddings.md` | embeddings, semantic search, RAG retrieval, reranking (not currently offered; read before building) |
 | `domains/batch-inference.md` | large offline jobs at lower cost (JSONL, `batches.create`) |
-| `domains/evaluations.md` | LLM-as-a-judge: classify, score, or compare outputs |
 | `domains/fine-tuning.md` | LoRA, full, DPO, VLM, function-calling, and reasoning tuning; BYOM upload |
 | `domains/sandboxes.md` | run code in isolated sandboxes with `together-sandbox`, which replaces the retired Code Interpreter (`code_interpreter`) |
 | `domains/dedicated-model-inference.md` | dedicated endpoints (`tg endpoints`, `client.endpoints`): deploy, autoscale, traffic split, A/B, shadow, metrics, model/LoRA upload, v1 migration (HTTP 403 `endpoints_v1_create_access_disabled`) |
@@ -53,7 +52,7 @@ Close calls: a still image is `images`, motion is `video`. Hosting a model is
 are `gpu-clusters`. Jobs that wait for quota use `kueue`; pods that must start together use
 `volcano`. Running an existing coding agent or desktop app on Together models is `togetherlink`;
 calling the API from the user's own code is `chat-completions` or `images`. A task spanning areas
-(chat + images + audio, or tune, deploy, evaluate) reads each guide when it reaches that step.
+(chat + images + audio, or tune then deploy) reads each guide when it reaches that step.
 
 ## Rules for every area
 
@@ -78,10 +77,9 @@ calling the API from the user's own code is `chat-completions` or `images`. A ta
   briefly after a deployment reports `READY`. HTTP 400 means every deployment is stopped: restart
   one (`domains/dedicated-model-inference.md`), because retrying will not help.
 - **No v1 SDK names.** They raise `AttributeError`: `create_batch` is `batches.create`, `get_batch`
-  is `batches.retrieve`, `files.retrieve_content` is `files.content`, `evaluation.create` is
-  `evals.create`, `file_id=` is `input_file_id=`.
-- **Finish what you start.** Video, batch, evaluations, fine-tuning, queue jobs, and deployments
-  are submit, poll to a terminal state, fetch. Do not end your turn while something you started is
+  is `batches.retrieve`, `files.retrieve_content` is `files.content`, `file_id=` is `input_file_id=`.
+- **Finish what you start.** Video, batch, fine-tuning, queue jobs, and deployments are submit,
+  poll to a terminal state, fetch. Do not end your turn while something you started is
   still provisioning, running, or being torn down: wait for the terminal state, or state exactly
   what is pending and the command that checks it.
 - **Billable resources.** Dedicated endpoints, containers, and clusters bill while they run. Only a
