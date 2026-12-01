@@ -2,7 +2,7 @@
 
 A single agent skill providing comprehensive knowledge of the [Together AI](https://together.ai) platform — inference, training, embeddings, audio, video, images, function calling, and infrastructure.
 
-It uses **progressive disclosure**: one always-loaded description, a compact router, then one of 15 domain guides, then deep references and runnable scripts. Only the parts relevant to your task ever enter the agent's context.
+It uses **progressive disclosure**: one always-loaded description, a compact router, then one of 14 domain guides, then deep references and runnable scripts. Only the parts relevant to your task ever enter the agent's context.
 
 Each skill teaches AI coding agents how to use a specific Together AI product, including API patterns, SDK usage (Python and TypeScript), CLI commands, direct API usage, model selection, and best practices. Skills include runnable Python scripts (using the **Together Python SDK 3.x**), TypeScript examples, and CLI/API workflow guidance.
 
@@ -30,7 +30,6 @@ Each skill contains:
 | **dedicated-containers.md** | Run your own Docker image as an inference worker on Together GPUs: Sprocket handles the request lifecycle, Jig builds... | `queue_client.py`, `queue_client.ts`, `sprocket_hello_world.py` |
 | **dedicated-model-inference.md** | Dedicated model inference (DMI) serves a model on reserved single-tenant GPUs. | `deploy_model.py`, `upload_custom_model.py` |
 | **embeddings.md** | **Together does not currently offer embedding or rerank models.** Checked 2026-10-07. | `embed_and_rerank.py`, `embed_and_rerank.ts`, `rag_pipeline.py`, `semantic_search.py` |
-| **evaluations.md** | Managed LLM-as-a-judge jobs: **classify** outputs into labels, **score** them on a scale, or **compare** two responses. | `run_evaluation.py`, `run_evaluation.ts` |
 | **fine-tuning.md** | Adapt a model on your data: LoRA (default), full fine-tuning, DPO preference tuning, VLM, function-calling, and reaso... | `dpo_workflow.py`, `finetune_workflow.py`, `function_calling_finetune.py`, `reasoning_finetune.py`, `vlm_finetune.py` |
 | **gpu-clusters.md** | GPU clusters (H100, H200, B200, B300, and other types; availability varies by region) with Kubernetes or Slurm, share... | `manage_cluster.py`, `manage_cluster.ts`, `manage_storage.py` |
 | **images.md** | Text-to-image generation and image editing. | `generate_image.py`, `generate_image.ts`, `kontext_editing.py` |
@@ -158,9 +157,7 @@ All code examples and scripts target the **Together Python SDK 3.x** (`together>
 - `client.batches.create()` / `client.batches.retrieve()` (not `create_batch()` / `get_batch()`)
 - `client.endpoints.retrieve()` (not `get()`)
 - `client.endpoints`, `client.models`, `client.clusters` (not `client.beta.*`); `tg endpoints` (not `tg beta endpoints`)
-- `client.evals.create()` (not `client.evaluation.create()`)
 - File objects via context managers (`with open(..., "rb") as f:`)
-- Typed parameter classes for evaluations
 
 If you're using the v1 SDK, start with the [v2 migration guide](https://docs.together.ai/docs/pythonv2-migration-guide).
 

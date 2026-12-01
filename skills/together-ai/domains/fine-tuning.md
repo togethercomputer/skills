@@ -2,8 +2,7 @@
 
 Adapt a model on your data: LoRA (default), full fine-tuning, DPO preference tuning, VLM,
 function-calling, and reasoning tuning, plus bring-your-own-model uploads. Billed by training
-tokens. Serving the result is `domains/dedicated-model-inference.md`; measuring it is
-`domains/evaluations.md`.
+tokens. Serving the result is `domains/dedicated-model-inference.md`.
 
 ## Workflow
 

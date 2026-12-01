@@ -160,7 +160,6 @@ These are the correct SDK 3.x method names. Do NOT use v1 or 2.x patterns (see t
 | Get batch | `client.batches.retrieve()` | `client.get_batch()` |
 | Get endpoint | `client.endpoints.retrieve()` | `client.endpoints.get()` |
 | File content | `client.files.content()` | `client.files.retrieve_content()` |
-| Evaluations | `client.evals.create()` | `client.evaluation.create()` |
 | Batch input | `input_file_id=` | `file_id=` |
 | Audio files | `with open(path, "rb") as f:` then pass `f` | pass file path string |
 | Autoscaling | `autoscaling={"min_replicas": N, "max_replicas": M}` | `min_replicas=N, max_replicas=M` |

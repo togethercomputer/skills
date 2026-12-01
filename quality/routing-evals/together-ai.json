@@ -60,18 +60,6 @@
     "expected_domain": "domains/embeddings.md"
   },
   {
-    "query": "Set up a Together AI evaluation job to score model responses from 1 to 10 using a judge model.",
-    "expected_domain": "domains/evaluations.md"
-  },
-  {
-    "query": "I want to compare two answer variants with Together AI and download the evaluation results later.",
-    "expected_domain": "domains/evaluations.md"
-  },
-  {
-    "query": "Show me how to upload a dataset and run a classify evaluation on Together AI with an external judge model.",
-    "expected_domain": "domains/evaluations.md"
-  },
-  {
     "query": "Fine-tune Llama with LoRA on my support conversations using Together AI.",
     "expected_domain": "domains/fine-tuning.md"
   },
@@ -223,11 +211,6 @@
   {
     "query": "Run some Python the model wrote and show me the resulting chart.",
     "expected_domain": "domains/sandboxes.md",
-    "near_miss": true
-  },
-  {
-    "query": "Score which of two model outputs is better using a judge model.",
-    "expected_domain": "domains/evaluations.md",
     "near_miss": true
   },
   {

@@ -52,10 +52,6 @@
     "should_trigger": true
   },
   {
-    "query": "I want an LLM judge to score 500 of our support replies for helpfulness on a 1-5 scale and compare our tuned model against the base. together evals",
-    "should_trigger": true
-  },
-  {
     "query": "have the model write pandas code and actually execute it against a CSV I upload, keeping variables alive between runs so I can iterate. matplotlib charts need to come back too",
     "should_trigger": true
   },
