@@ -52,7 +52,12 @@ API is retired — in SDK/CLI 2.x, `client.endpoints.create(model=..., hardware=
 `tg endpoints create` return `endpoints_v1_create_access_disabled` (HTTP 403), and 3.x removed
 them; use this v2 path instead.
 
-Not every model is deployable, and a fine-tuned model deploys only if its base architecture is
+Not every model is deployable. The catalog can return an architecture with an empty
+`deploymentProfiles` array (for example a faster serving tier of another model); you can't
+deploy that entry on a dedicated endpoint. Match the filter used by
+`GET /v1/models?dedicated=true`, the console deploy button, and the docs supported-models
+table: keep only entries that have at least one profile with a `profileId`, and skip the
+rest when picking a model. A fine-tuned model deploys only if its base architecture is
 supported. Don't hardcode model names — list the catalog and use real IDs.
 
 ## Deployment profiles
