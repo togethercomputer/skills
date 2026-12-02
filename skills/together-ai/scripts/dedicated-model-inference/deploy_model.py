@@ -56,7 +56,17 @@ def list_supported_models(search: str | None = None) -> list:
     """List public base models deployable for dedicated inference."""
     models = client.models.list_supported(product="PRODUCT_DEDICATED")
     # Iterate the page, not .data: iteration fetches every page (.data holds only the first 50).
-    rows = [m for m in models if not search or search.lower() in m.name.lower()]
+    # Catalog can return PRODUCT_DEDICATED entries with empty deployment_profiles (e.g. a
+    # serverless-only fast tier); those match neither the docs table nor the console deploy
+    # button — keep only entries with a profile that has an id.
+    rows = []
+    for m in models:
+        profiles = m.deployment_profiles or []
+        if not any(getattr(p, "profile_id", None) for p in profiles):
+            continue
+        if search and search.lower() not in m.name.lower():
+            continue
+        rows.append(m)
     for m in rows:
         print(f"  {m.id}  {m.name}")
     return rows
