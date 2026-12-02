@@ -186,6 +186,7 @@ tar -xvf model.tar
 | `lora` | bool | true | Use LoRA method |
 | `lora_r` | int | 64 | LoRA rank. Per-model max -- 64 for most models; 16 for Moonshot Kimi-K2 family, Z.ai GLM-5/5.1, and DeepSeek R1/V3 (non-distill) families. See [supported-models.md](supported-models.md). |
 | `lora_alpha` | int | 16 | LoRA scaling factor |
+| `lora_trainable_modules` | string | `all-linear` | Comma-separated LoRA target modules, or `all-linear` for the model's defaults. Each name must be one the model accepts (`tg fine-tuning model-limits MODEL`). Whitespace around names is ignored; a non-empty value that parses to no modules (for example `","`) is rejected. Qwen3.5, Qwen3.6, and Qwen3.8 also accept the linear-attention modules `in_proj_qkv`, `in_proj_z`, `in_proj_b`, `in_proj_a`, and `out_proj`. `all-linear` trains those on dense models in this family but not on MoE models; to train them on an MoE model, list them with the other modules you want to train. |
 | `train_on_inputs` | bool/str | "auto" | Train on prompts/user msgs |
 | `n_evals` | int | 0 | Validation evaluations (>0 to use validation set) |
 | `wandb_api_key` | string | - | W&B integration |
