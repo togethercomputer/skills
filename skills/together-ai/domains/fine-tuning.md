@@ -20,6 +20,9 @@ tokens. Serving the result is `domains/dedicated-model-inference.md`.
 
 - Use the method-specific script; each method has its own data format and parameters.
 - Parameterize dataset paths, model IDs, and suffixes instead of hardcoding a demo dataset.
+- Qwen3.5 27B, Qwen3.6 27B, and Qwen3.8 27B reject images in preference (DPO) data: the job fails
+  at the first training batch. For image training on those models, use conversational or
+  instruction SFT instead of preference format.
 
 ## Open next
 
@@ -30,7 +33,7 @@ tokens. Serving the result is `domains/dedicated-model-inference.md`.
 | [scripts/fine-tuning/function_calling_finetune.py](scripts/fine-tuning/function_calling_finetune.py) | 393 | tool-call training data and job | tuning tool use |
 | [scripts/fine-tuning/reasoning_finetune.py](scripts/fine-tuning/reasoning_finetune.py) | 365 | reasoning-trace data and job | tuning reasoning |
 | [scripts/fine-tuning/vlm_finetune.py](scripts/fine-tuning/vlm_finetune.py) | 312 | image-text data and VLM job | vision-language tuning |
-| [references/fine-tuning/data-formats.md](references/fine-tuning/data-formats.md) | 368 | every dataset format (conversational, instruction, DPO, reasoning, tools, VLM), loss masking, sample weights, validation | preparing or debugging a dataset |
+| [references/fine-tuning/data-formats.md](references/fine-tuning/data-formats.md) | 401 | every dataset format (conversational, instruction, DPO, reasoning, tools, VLM including preference), loss masking, sample weights, validation; Qwen 27B preference-image restriction | preparing or debugging a dataset |
 | [references/fine-tuning/supported-models.md](references/fine-tuning/supported-models.md) | 185 | models per method, recommended starting models, BYOM | choosing a base model |
 | [references/fine-tuning/deployment.md](references/fine-tuning/deployment.md) | 318 | deploying on dedicated model inference (CLI and SDK) or downloading weights, training parameters, monitoring, continued fine-tuning, pricing | tuning hyperparameters or deploying the result |
 
@@ -38,6 +41,7 @@ tokens. Serving the result is `domains/dedicated-model-inference.md`.
 
 - [Fine-tuning Quickstart](https://docs.together.ai/docs/fine-tuning/quickstart)
 - [Data Preparation](https://docs.together.ai/docs/fine-tuning/data-preparation)
+- [Vision Fine-tuning](https://docs.together.ai/docs/fine-tuning/vision)
 - [Fine-tuning Models](https://docs.together.ai/docs/fine-tuning/supported-models)
 - [Deploying a Fine-Tuned Model](https://docs.together.ai/docs/fine-tuning/deployment)
 - [Fine-tuning API](https://docs.together.ai/reference/post-fine-tunes)
