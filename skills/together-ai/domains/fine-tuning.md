@@ -20,6 +20,10 @@ tokens. Serving the result is `domains/dedicated-model-inference.md`.
 
 - Use the method-specific script; each method has its own data format and parameters.
 - Parameterize dataset paths, model IDs, and suffixes instead of hardcoding a demo dataset.
+- BYOM onto a vision-capable base: a full checkpoint must include multimodal processor config
+  files (for example `preprocessor_config.json`), even for text-only data. Missing files fail
+  with `Checkpoint contains no valid multimodal processor`. A LoRA adapter without those files
+  uses the base model's processor.
 
 ## Open next
 
@@ -31,13 +35,14 @@ tokens. Serving the result is `domains/dedicated-model-inference.md`.
 | [scripts/fine-tuning/reasoning_finetune.py](scripts/fine-tuning/reasoning_finetune.py) | 365 | reasoning-trace data and job | tuning reasoning |
 | [scripts/fine-tuning/vlm_finetune.py](scripts/fine-tuning/vlm_finetune.py) | 312 | image-text data and VLM job | vision-language tuning |
 | [references/fine-tuning/data-formats.md](references/fine-tuning/data-formats.md) | 368 | every dataset format (conversational, instruction, DPO, reasoning, tools, VLM), loss masking, sample weights, validation | preparing or debugging a dataset |
-| [references/fine-tuning/supported-models.md](references/fine-tuning/supported-models.md) | 185 | models per method, recommended starting models, BYOM | choosing a base model |
+| [references/fine-tuning/supported-models.md](references/fine-tuning/supported-models.md) | 197 | models per method, recommended starting models, BYOM constraints including vision processor files | choosing a base model or debugging BYOM |
 | [references/fine-tuning/deployment.md](references/fine-tuning/deployment.md) | 318 | deploying on dedicated model inference (CLI and SDK) or downloading weights, training parameters, monitoring, continued fine-tuning, pricing | tuning hyperparameters or deploying the result |
 
 ## Docs
 
 - [Fine-tuning Quickstart](https://docs.together.ai/docs/fine-tuning/quickstart)
 - [Data Preparation](https://docs.together.ai/docs/fine-tuning/data-preparation)
+- [Bring Your Own Model](https://docs.together.ai/docs/fine-tuning/byom)
 - [Fine-tuning Models](https://docs.together.ai/docs/fine-tuning/supported-models)
 - [Deploying a Fine-Tuned Model](https://docs.together.ai/docs/fine-tuning/deployment)
 - [Fine-tuning API](https://docs.together.ai/reference/post-fine-tunes)
