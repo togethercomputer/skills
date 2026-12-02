@@ -138,6 +138,7 @@ Same models as LoRA, but batch sizes are generally smaller. Key full-fine-tuning
 
 | Model | API String | Full | LoRA |
 |-------|-----------|------|------|
+| Nemotron 3.5 Super VL 120B A12B | `nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B` | No | Yes |
 | Qwen3-VL-8B | `Qwen/Qwen3-VL-8B-Instruct` | Yes | Yes |
 | Qwen3-VL-30B-A3B | `Qwen/Qwen3-VL-30B-A3B-Instruct` | Yes | Yes |
 | Qwen3-VL-235B | `Qwen/Qwen3-VL-235B-A22B-Instruct` | No | Yes |
