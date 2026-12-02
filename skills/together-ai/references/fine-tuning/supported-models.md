@@ -183,3 +183,15 @@ job = client.fine_tuning.create(
 Important: The `model` parameter (base template) should have a similar architecture, size, and
 sequence length to the `from_hf_model` for best results.
 
+Constraints: CausalLM only; under 100B parameters; `.safetensors` weights; no
+`trust_remote_code`; Transformers v5.10 or earlier; public Hugging Face repo or a token with
+read access.
+
+**Vision base models:** If the base template supports vision, a full checkpoint must include
+multimodal processor configuration files (for example `preprocessor_config.json`) along with
+the tokenizer files. This applies even when the training data is text-only. A LoRA adapter
+without processor files uses the base model's processor instead. Missing or unloadable
+processor files fail training with `Checkpoint contains no valid multimodal processor`; copy
+the processor files from the model the checkpoint was trained from into the Hugging Face
+repo and start a new job.
+
