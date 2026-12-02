@@ -14,6 +14,7 @@
 - [Loss Masking](#loss-masking)
 - [Sample Weights](#sample-weights)
 - [Data Validation](#data-validation)
+- [Upload account-standing refusals](#upload-account-standing-refusals)
 - [Converting Image URLs to Base64](#converting-image-urls-to-base64)
 
 
@@ -354,6 +355,23 @@ together files retrieve <FILE-ID>
 together files list
 together files download <FILE-ID>
 ```
+
+## Upload account-standing refusals
+
+Before the API stores a training file, it checks the organization's account standing. A large
+file uploaded in parts is checked when the upload starts and again when it completes. The CLI
+and console return an error that names the reason; fix the cause, then upload again:
+
+| Status | Error | Meaning | Action |
+|--------|-------|---------|--------|
+| 401 | (auth) | Credentials missing or inactive | CLI: `tg whoami` / `tg login`. SDK: set an active `TOGETHER_API_KEY`. |
+| 402 | `insufficient_balance` | Balance hit the spend cut-off | Add credits or raise the spend cut-off, then re-upload. |
+| 403 | `blocked_user` | Organization is blocked | Contact support. Do not retry. |
+| 503 | `service_unavailable` | Standing could not be confirmed | Wait briefly, then retry. |
+
+These refusals happen before server-side schema validation. A 401 is auth only; do not confuse it
+with 403 `blocked_user`. See
+[Troubleshooting](https://docs.together.ai/docs/fine-tuning/troubleshooting#file-upload-failures).
 
 ## Converting Image URLs to Base64
 
