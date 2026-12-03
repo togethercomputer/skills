@@ -123,7 +123,24 @@ The `lora_r` parameter defaults to 64 but is capped per model. Setting `lora_r` 
 
 ## Full Fine-tuning
 
-Same models as LoRA, but batch sizes are generally smaller. Key full-fine-tuning-only models:
+Same models as LoRA, but batch sizes are generally smaller. Large mixture-of-experts models,
+long-context variants, and some vision-language models are LoRA-only. Before setting `lora=False`,
+check `supports_full_training` on the model limits response (`False` means LoRA-only; passing
+`lora=False` returns a validation error):
+
+```python
+limits = client.fine_tuning.model_limits(model_name="Qwen/Qwen3-8B")
+print(limits.supports_full_training)
+```
+
+```typescript
+const limits = await client.fineTuning.modelLimits({
+  model_name: "Qwen/Qwen3-8B",
+});
+console.log(limits.supports_full_training);
+```
+
+Or CLI: `tg fine-tuning model-limits MODEL`. Key full-fine-tuning-capable models:
 
 | Organization | Model | API String | Context (SFT) |
 |-------------|-------|-----------|---------------|
