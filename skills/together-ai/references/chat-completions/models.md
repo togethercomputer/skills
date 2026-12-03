@@ -46,6 +46,7 @@ structured outputs are supported.
 | Thinking Machines | Inkling | `thinkingmachines/Inkling` | 524,288 | 1.00 / 4.05 | Yes | Yes |
 | MiniMax | MiniMax M3 | `MiniMaxAI/MiniMax-M3` | 524,288 | 0.30 / 1.20 | Yes | Yes |
 | Qwen | Qwen3.5 9B | `Qwen/Qwen3.5-9B` | 262,144 | 0.17 / 0.25 | Yes | Yes |
+| StepFun | StepFun Step 5 | `stepfun-ai/Step-5` | 1,048,576 | 1.00 / 2.70 | Yes | - |
 | OpenAI | GPT-OSS 120B | `openai/gpt-oss-120b` | 131,072 | 0.15 / 0.60 | Yes | Yes |
 | Meta | Llama 3.3 70B Instruct Turbo | `meta-llama/Llama-3.3-70B-Instruct-Turbo` | 131,072 | 1.04 / 1.04 | Yes | Yes |
 | Qwen | Qwen3.8 2.4T A95B | `Qwen/Qwen3.8-2.4T-A95B` | - | 2.00 / 6.00 | - | - |
@@ -64,13 +65,16 @@ structured outputs are supported.
 | Qwen | Qwen3.5 9B | `Qwen/Qwen3.5-9B` | 262,144 |
 | Moonshot | Kimi K3 | `moonshotai/Kimi-K3` | 1,048,576 |
 | NVIDIA | Nemotron 3.5 Super VL | `nvidia/NVIDIA-Nemotron-3.5-Super-VL` | 262,144 |
+| StepFun | StepFun Step 5 | `stepfun-ai/Step-5` | 1,048,576 |
 
 Start with `Qwen/Qwen3.5-9B` unless the task needs a larger model.
 
 Checked 2026-11-18 by sending each model an image and reading its answer. `MiniMaxAI/MiniMax-M3`
 left the serverless list and is gone from this table. `MiniMaxAI/MiniMax-M3.1-Flash`,
 `moonshotai/Kimi-K3.1-Pro`, and `thinkingmachines/Inkling-2-Small` also answered image requests.
-`Qwen/Qwen4-Max` only streams and was not tested.
+`Qwen/Qwen4-Max` only streams and was not tested. `stepfun-ai/Step-5` is listed from the
+2026-12-02 serverless catalog (text and image input; function calling Yes, structured outputs
+not listed) and was not image-tested here.
 
 ## Moderation Models
 
