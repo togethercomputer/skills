@@ -200,8 +200,13 @@ curl -s -H "Authorization: Bearer $TOGETHER_API_KEY" \
 
 Each instance type lists its `regions`, and each region reports `headroom` — a best-effort
 hint of how many more replicas currently fit. A headroom of N with `RELATION_GTE` means at
-least N units are free (the true number may be higher). Use it to pick a region with capacity
+least N more replicas fit (the true number may be higher). Use it to pick a region with capacity
 before you deploy.
+
+In a region with HIPAA-eligible clusters, the `compliance` array includes an entry whose
+`policy` sets `hipaa` to `true`. That entry's `headroom` counts only capacity available to
+HIPAA-eligible deployments — use it instead of the region's top-level `headroom` when placing
+one. Region-level `headroom` spans every cluster in the region, attested or not.
 
 DMI vs serverless rule of thumb: DMI wins when a replica stays busy most of the day (fixed
 cost spread over high throughput, plus reserved capacity and predictable latency); serverless
