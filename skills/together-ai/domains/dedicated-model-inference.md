@@ -129,6 +129,18 @@ your own Docker runtime is `domains/dedicated-containers.md`; raw nodes are `dom
 - **These names need SDK and CLI 3.x.** On 2.x the same calls live under `client.beta.*` and
   `tg beta`, and the top-level `client.endpoints` and `tg endpoints` are the retired v1 API.
   Upgrade with `uv pip install --upgrade "together>=3"` and `uv tool install --force "together[cli]>=3"`.
+- **HIPAA-eligible deployments need a signed BAA and org enablement.** Pass `--placement.hipaa`
+  on `tg endpoints deploy` (or set `placement.inline.compliancePolicy.hipaa` / attach a placement
+  profile that requires HIPAA-eligible clusters). The deployment then runs only on
+  HIPAA-eligible clusters and applies zero data retention to every request it serves, regardless
+  of org privacy settings. HIPAA is per deployment and immutable after create — turn it on for
+  every deployment that receives the endpoint's traffic (including A/B, shadow, and rollout
+  legs), or non-HIPAA legs can place on non-HIPAA clusters and follow org retention. Autoscaling
+  only grows onto HIPAA-eligible capacity, so `maxReplicas` is a soft ceiling when that capacity
+  is short. With `required` regions and no HIPAA-eligible cluster for the hardware, the
+  deployment fails with `Cannot place replicas: …`. Without org enablement the create returns
+  HTTP 403 `HIPAA deployments are not enabled for this organization`. Pick regions from
+  instance-type `compliance` entries where `policy.hipaa` is true (see models-and-configs.md).
 
 ## Finishing and teardown
 
@@ -158,15 +170,16 @@ only for the detail named in its row, and read just that section; each starts wi
 | [scripts/dedicated-model-inference/deploy_model.py](scripts/dedicated-model-inference/deploy_model.py) | 298 | SDK path: deploy, poll to READY, infer on the dedicated base URL, scale, clean up | scripting the lifecycle in Python |
 | [scripts/dedicated-model-inference/upload_custom_model.py](scripts/dedicated-model-inference/upload_custom_model.py) | 158 | upload custom weights or a LoRA adapter, then deploy | serving your own weights |
 | [references/dedicated-model-inference/cli-reference.md](references/dedicated-model-inference/cli-reference.md) | 308 | every `tg endpoints` and `models` command and flag: deploy, get, update, rm, `ab`, `shadow`; what the CLI cannot do | a CLI flag or subcommand |
-| [references/dedicated-model-inference/api-reference.md](references/dedicated-model-inference/api-reference.md) | 574 | SDK and REST for endpoints and deployments: states, autoscaling and scaling metrics, stop/restart, routing, deletion, the metrics endpoint (`_rate5m` names, organization ID, request counts per endpoint or deployment), Events Feed | SDK calls, metrics, or the events feed |
+| [references/dedicated-model-inference/api-reference.md](references/dedicated-model-inference/api-reference.md) | 585 | SDK and REST for endpoints and deployments: states, placement (incl. HIPAA `compliancePolicy`), autoscaling and scaling metrics, stop/restart, routing, deletion, the metrics endpoint (`_rate5m` names, organization ID, request counts per endpoint or deployment), Events Feed, HIPAA troubleshooting | SDK calls, metrics, or the events feed |
 | [references/dedicated-model-inference/traffic-routing.md](references/dedicated-model-inference/traffic-routing.md) | 354 | how weights route, stickiness, observing routing via headers, gradual cutover, A/B tests, shadow experiments, confirming mirrored volume from metrics | traffic splits, A/B, or shadow |
-| [references/dedicated-model-inference/models-and-configs.md](references/dedicated-model-inference/models-and-configs.md) | 363 | choosing a model, deployment profiles, configs, hardware pricing, model and LoRA upload, upload troubleshooting | picking a profile or uploading weights |
+| [references/dedicated-model-inference/models-and-configs.md](references/dedicated-model-inference/models-and-configs.md) | 368 | choosing a model, deployment profiles, configs, hardware pricing, instance-type region `headroom` and HIPAA `compliance` headroom, model and LoRA upload, upload troubleshooting | picking a profile, checking capacity, or uploading weights |
 
 ## Docs
 
 - [Dedicated Model Inference overview](https://docs.together.ai/docs/dedicated-endpoints/overview)
 - [Quickstart](https://docs.together.ai/docs/dedicated-endpoints/quickstart)
 - [Concepts](https://docs.together.ai/docs/dedicated-endpoints/concepts)
+- [Manage endpoints and deployments (HIPAA-eligible)](https://docs.together.ai/docs/dedicated-endpoints/manage#create-a-hipaa-eligible-deployment)
 - [CLI reference: endpoints](https://docs.together.ai/reference/cli/endpoints)
 - [CLI reference: models](https://docs.together.ai/reference/cli/models)
 - [SDK v3 migration](https://docs.together.ai/docs/sdk-v3-migration-guide)
