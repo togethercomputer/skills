@@ -5,6 +5,7 @@
 - [REST Parameters](#rest-parameters)
 - [Streaming HTTP](#streaming-http)
 - [Realtime WebSocket](#realtime-websocket)
+- [Realtime WebRTC](#realtime-webrtc)
 - [Response Formats](#response-formats)
 - [Voice Discovery](#voice-discovery)
 - [Voice Lists](#voice-lists)
@@ -140,6 +141,73 @@ The reference documents realtime audio deltas as:
 - 24 kHz default sample rate in the documented examples
 
 If you request `response_format=pcm`, the payload is convenient to save directly as a `.pcm` file.
+
+## Realtime WebRTC
+
+Use WebRTC when speech plays in a browser or mobile app. Use the WebSocket API above when a
+server needs the audio bytes (save to disk, telephony). Both transports run the same TTS session.
+Audio arrives as a remote Opus track (never on the data channel); text and playback events use
+`oai-events`. A call is TTS-only — a voice agent that listens and speaks opens a separate
+[transcription WebRTC](https://docs.together.ai/docs/inference/transcription/webrtc) call.
+
+### Flow
+
+1. Server mints a client secret: `POST /v1/realtime/client_secrets` with
+   `{"session": {"model": "hexgrad/Kokoro-82M"}}` (secret lasts **65 seconds**).
+2. Browser: STUN-configured `RTCPeerConnection`, `addTransceiver('audio', { direction: 'recvonly' })`,
+   `oai-events` data channel before the offer, wait for public IPv4 ICE (or 3s), then post SDP.
+3. `POST /v1/realtime/calls` headers:
+
+| Header | Value |
+|--------|-------|
+| `Authorization` | `Bearer <CLIENT_SECRET>` |
+| `Content-Type` | `application/sdp` |
+| `X-Together-Model` | e.g. `hexgrad/Kokoro-82M` |
+| `X-Together-Intent` | `tts` (**required**) |
+| `X-Together-Voice` | e.g. `af_heart` (**required**; a voice set only when minting the secret is ignored) |
+| `WebRTC-Trickle` | `1` (recommended) with `Accept: application/x-ndjson` |
+
+Start the call from a user gesture (`click`/`tap`). Some browsers still block `audio.play()` after
+async signaling — provide an `onPlaybackBlocked` path that shows a button calling `audio.play()`.
+
+### Client events on `oai-events` (≤ 64 KB each)
+
+| Event `type` | Meaning |
+|---|---|
+| `input_text_buffer.append` | Add text (`text`) |
+| `input_text_buffer.commit` | Speak buffered text |
+| `input_text_buffer.clear` | Stop and drop unplayed audio (not reliable on every model yet) |
+
+Send `append` then `commit` per piece. Do not set `context_id` (one stream per call). The server
+holds at most **60 seconds** of generated speech ahead of playback and drops the oldest beyond
+that — for long text, wait for `output_audio_buffer.stopped` before the next piece.
+
+### Server events
+
+| Event `type` | Meaning |
+|---|---|
+| `session.created` | TTS session ready |
+| `output_audio_buffer.started` / `.stopped` | Playback start/end (use for speaking indicators; lags generation) |
+| `output_audio_buffer.cleared` | Unplayed audio dropped after `clear` |
+| `conversation.item.audio_output.done` | Model finished generating one item (playback may continue) |
+| `conversation.item.tts.failed` | Speech problem for a request |
+| `error` | Refused event or call ending |
+
+### Limits and errors
+
+| Limit | Value |
+|-------|-------|
+| Client secret lifetime | 65 seconds |
+| Request / event size | 64 KB |
+| Maximum call length | 60 minutes |
+| Speech waiting to play | 60 seconds (oldest dropped) |
+| Idle time | No event for 5 minutes → `session_ended` |
+
+HTTP statuses match STT WebRTC (`400`/`401`/`403`/`413`/`429`/`503`). `503` with `tts_capacity`
+means no room for another TTS call — retry shortly. Call-continuing `error.code` values:
+`invalid_event`, `context_unsupported`, `too_many_events`. Ending codes:
+`upstream_unavailable`, `session_ended`, `call_duration_exceeded`. Close on ending `error`
+without waiting for `connectionState`. Same UDP / IPv6-only mobile limitations as STT WebRTC.
 
 ## Response Formats
 

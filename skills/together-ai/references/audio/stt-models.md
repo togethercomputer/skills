@@ -7,6 +7,7 @@
 - [Audio Transcriptions](#audio-transcriptions)
 - [Audio Translations](#audio-translations)
 - [Realtime Transcription (WebSocket)](#realtime-transcription)
+- [Realtime Transcription (WebRTC)](#realtime-transcription-webrtc)
 - [Response Formats](#response-formats)
 - [Errors and Troubleshooting](#errors-and-troubleshooting)
 - [Common Workflows](#common-workflows)
@@ -166,6 +167,74 @@ Delta semantics:
 - `conversation.item.input_audio_transcription.delta` is an interim result
 - each delta can replace the previous delta
 - `conversation.item.input_audio_transcription.completed` is the finalized text chunk
+
+## Realtime Transcription (WebRTC)
+
+Use WebRTC when the audio comes from a browser or mobile mic. Use the WebSocket API above when
+the audio comes from a server, a file, or a telephony stream. Both transports run the same
+transcription session and send the same transcript events on the `oai-events` data channel.
+
+### Flow
+
+1. Your server mints a client secret: `POST /v1/realtime/client_secrets` with
+   `Authorization: Bearer $TOGETHER_API_KEY` and body `{"session": {"model": "<model>"}}`.
+   Response: `value` (secret) and `expires_at` (Unix timestamp). Lifetime: **65 seconds**.
+2. Browser creates `RTCPeerConnection` with a STUN server, adds the mic track, creates the
+   `oai-events` data channel **before** the offer, waits for a public IPv4 `srflx`/`relay` ICE
+   candidate (or 3 seconds), then posts the SDP offer.
+3. `POST /v1/realtime/calls` with headers:
+
+| Header | Value |
+|--------|-------|
+| `Authorization` | `Bearer <CLIENT_SECRET>` |
+| `Content-Type` | `application/sdp` |
+| `X-Together-Model` | e.g. `openai/whisper-large-v3` |
+| `WebRTC-Trickle` | `1` (recommended) with `Accept: application/x-ndjson` |
+
+Body is the SDP offer as plain text. With trickle, the response is NDJSON
+(`answer` → `candidate`* → `done`). Apply the answer as soon as it arrives. `X-Call-Id` identifies
+the call. Without trickle, the body is the SDP answer (`application/sdp`) and can take up to ~2s
+longer.
+
+### Connection rules
+
+- Configure a STUN server on the `RTCPeerConnection` (e.g. `stun:stun.cloudflare.com:3478`).
+- Create `oai-events` before `createOffer`.
+- Wait for a public IPv4 ICE candidate before sending the offer. An offer with only local or
+  IPv6-only public candidates can return HTTP 200 and then fail to connect.
+- Page must be HTTPS or `localhost` for microphone access; network must allow outbound UDP.
+
+### Events on `oai-events`
+
+| Event `type` | Meaning |
+|---|---|
+| `session.created` | Transcription session ready |
+| `conversation.item.input_audio_transcription.delta` | Interim transcript for the current segment (`item_id`, `delta`; each delta replaces the previous for that item) |
+| `conversation.item.input_audio_transcription.completed` | Final transcript for one speech segment (`item_id`, `transcript`, `language`) |
+| `conversation.item.input_audio_transcription.failed` | Upstream transcription problem; call usually continues |
+| `error` | Call cannot continue (`error.code`, `error.message`); close immediately |
+
+Server-side VAD segments speech; do not send a commit. A segment still in progress when the call
+closes does not get `completed` — keep the last `delta`.
+
+### Limits and errors
+
+| Limit | Value |
+|-------|-------|
+| Client secret lifetime | 65 seconds |
+| Request body size | 64 KB |
+| Maximum call length | 60 minutes |
+| Audio | One Opus audio track per call |
+
+HTTP on `/v1/realtime/client_secrets` and `/v1/realtime/calls`: `400` bad request / no Opus,
+`401` invalid/expired secret (mint again once), `403` account/region blocked (do not retry),
+`413` body over 64 KB, `429` / `503` retry shortly.
+
+`error.code` values that end the call include `upstream_unavailable`, `session_ended`,
+`call_duration_exceeded`. Do not wait for `connectionState` after an `error` event — close now.
+Network changes end the call; mint a new secret and start a new call. Known gaps: UDP-blocked
+networks and IPv6-only mobile (e.g. some iPhone cellular) cannot connect yet. One call is
+transcription only; open a separate TTS WebRTC call for speech output.
 
 ## Response Formats
 

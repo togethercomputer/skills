@@ -35,7 +35,7 @@ only when it holds a detail you need. Paths are relative to this skill's directo
 | `domains/chat-completions.md` | text generation, streaming, multi-turn chat, tool calling, JSON output, reasoning and vision models |
 | `domains/images.md` | text-to-image, image editing (Kontext), reference images |
 | `domains/video.md` | text-to-video, image-to-video, keyframes |
-| `domains/audio.md` | TTS (REST, streaming, WebSocket), transcription, translation, diarization, realtime STT |
+| `domains/audio.md` | TTS (REST, streaming, WebSocket, WebRTC), transcription, translation, diarization, realtime STT (WebSocket or WebRTC) |
 | `domains/embeddings.md` | embeddings, semantic search, RAG retrieval, reranking (not currently offered; read before building) |
 | `domains/batch-inference.md` | large offline jobs at lower cost (JSONL, `batches.create`) |
 | `domains/fine-tuning.md` | LoRA, full, DPO, VLM, function-calling, and reasoning tuning; BYOM upload |
