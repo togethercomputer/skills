@@ -323,6 +323,16 @@ base model on a new deployment, and `--attach-adapter` attaches it to a base-mod
 the endpoint whose config serves adapters, creating that deployment if there is none
 ([Upload a LoRA adapter](https://docs.together.ai/docs/dedicated-endpoints/adapter)).
 
+`--attach-adapter` also accepts adapters from fine-tuning jobs (the job's `adapter_object_id`,
+not its merged `model_object_id`) and from post-training inference checkpoints, but only on base
+models that support multi-LoRA deployment. Fine-tuning eligibility, rank/module/vision/date
+requirements, and the per-request `model` string
+(`your-project-slug/<endpoint>:<ADAPTER_OBJECT_ID>`) are in
+[references/fine-tuning/deployment.md](references/fine-tuning/deployment.md) and
+[Serve several adapters on one deployment](https://docs.together.ai/docs/fine-tuning/deployment#serve-several-adapters-on-one-deployment).
+The console attaches only post-training adapters today, so use the CLI for fine-tuning adapters.
+Adapters that do not qualify still deploy one per deployment (or with `--merge`).
+
 From the SDK or API, attach an adapter to a running deployment with
 `client.endpoints.adapters.create(project_id=..., endpoint_id=...,
 deployment_id=..., adapter_model_id=...)`, with `list`, `retrieve`, `update` (pin a revision),
