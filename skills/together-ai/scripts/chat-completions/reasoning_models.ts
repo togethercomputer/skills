@@ -82,11 +82,11 @@ function thinkTagsExample(): void {
 
 // --- 3. Reasoning effort (GPT-OSS) ---
 async function reasoningEffortExample(): Promise<void> {
-  console.log("=== Reasoning Effort (GPT-OSS) ===");
+  console.log("=== Reasoning Effort (GLM-5.3) ===");
 
   for (const effort of ["low", "medium", "high"] as const) {
     const stream = await client.chat.completions.create({
-      model: "openai/gpt-oss-120b",
+      model: "zai-org/GLM-5.3",
       messages: [{ role: "user", content: "Is 17 a prime number?" }],
       temperature: 1.0,
       top_p: 1.0,

@@ -49,7 +49,7 @@ def require_embedding_model() -> str:
         )
     return EMBEDDING_MODEL
 # Generation runs on serverless chat, on the default client.
-CHAT_MODEL = "openai/gpt-oss-120b"
+CHAT_MODEL = "zai-org/GLM-5.3-Flash"
 
 
 # --- Simple in-memory vector store ---
