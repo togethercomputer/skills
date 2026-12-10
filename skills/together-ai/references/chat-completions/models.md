@@ -37,7 +37,7 @@ structured outputs are supported.
 | Organization | Model | API String | Context | Price in / out | Tools | JSON |
 |-------------|-------|-----------|---------|---------------|-------|------|
 | Moonshot | Kimi K3 | `moonshotai/Kimi-K3` | 1,048,576 | 3.00 / 15.00 | Yes | Yes |
-| Z.ai | GLM-5.3 | `zai-org/GLM-5.3` | 1,048,575 | 1.40 / 4.40 | Yes | Yes |
+| Z.ai | GLM-5.3 | `zai-org/GLM-5.3` | 1,048,575 | 1.26 / 3.96 | Yes | Yes |
 | Z.ai | GLM-5.3 Flash | `zai-org/GLM-5.3-Flash` | 1,048,575 | 0.15 / 0.50 | Yes | Yes |
 | Z.ai | GLM-5.2 | `zai-org/GLM-5.2` | 1,048,575 | 1.40 / 4.40 | Yes | Yes |
 | DeepSeek | DeepSeek V4 Pro 0813 | `deepseek-ai/DeepSeek-V4-Pro-0813` | 1,048,576 | 1.32 / 3.96 | Yes | Yes |
