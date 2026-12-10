@@ -13,7 +13,7 @@ Prices are USD per 1M tokens (input, cached input, output).
 |---|---|---|---|---|---|---|
 | Auto (default) | `auto` | routes per request | 1M | | | |
 | Kimi K3 | `moonshotai/Kimi-K3` | Opus | 1M | 2.70 | 0.27 | 13.50 |
-| GLM 5.3 | `zai-org/GLM-5.3` | Fable | 1M | 1.40 | 0.26 | 4.40 |
+| GLM 5.3 | `zai-org/GLM-5.3` | Fable | 1M | 1.26 | 0.234 | 3.96 |
 | DeepSeek V4.1 Flash | `deepseek-ai/DeepSeek-V4.1-Flash` | Sonnet | 1M | 0.30 | 0.01 | 1.20 |
 | MiniMax M3 | `MiniMaxAI/MiniMax-M3` | Haiku | 524K | 0.30 | 0.06 | 1.20 |
 | Qwen 3.8 | `Qwen/Qwen3.8-2.4T-A95B` | none | 1M | 2.00 | 0.25 | 6.00 |
