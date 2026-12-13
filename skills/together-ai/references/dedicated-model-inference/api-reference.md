@@ -214,11 +214,12 @@ CLI equivalent: `tg endpoints update dep_abc123 --min-replicas 1 --max-replicas 
 
 Optional windows (settable at deploy or update time via CLI flags): `scale_up_window` (metric must stay
 above target this long before adding replicas) and `scale_down_window` (cooldown between
-scale-downs). Scale-up reacts fast; scale-down is deliberately slow so bursty traffic doesn't
-pay a cold start on every trough. To stop an idle deployment, set `inactive_timeout` (see
-[Stop / Restart](#stop--restart)). Autoscaling never takes a running deployment to zero. The
-`scale_to_zero_window` field is still in the SDK's autoscaling type and the API accepts it, but
-it has no effect, so do not use it for idle shutdown.
+scale-downs). Each accepts `0` to `3600` seconds. By default scale-up has no delay (`0`) and
+scale-down waits five minutes. Scale-up reacts fast; scale-down is deliberately slow so bursty
+traffic doesn't pay a cold start on every trough. To stop an idle deployment, set
+`inactive_timeout` (see [Stop / Restart](#stop--restart)). Autoscaling never takes a running
+deployment to zero. The `scale_to_zero_window` field is still in the SDK's autoscaling type and
+the API accepts it, but it has no effect, so do not use it for idle shutdown.
 
 New replicas **cold start**: placement → image pull → weight load → engine load → warmup.
 Minutes even for small models (image pull on a cold node often dominates — up to several
