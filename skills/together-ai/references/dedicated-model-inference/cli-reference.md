@@ -80,8 +80,8 @@ name/ID (adds a deployment to it).
 | `--config` | auto | Config ID (`cr_...`). Auto-selected when the model has exactly one; use `tg models configs <model_id>` to list. |
 | `--deployment-name` | derived | Deployment name; defaults to model name + short suffix. |
 | `--min-replicas` / `--max-replicas` | 1 / 1 | Replica bounds. Pass a range (e.g. 1/10) to autoscale. |
-| `--scale-up-window` | — | Seconds the metric must stay above target before adding replicas. |
-| `--scale-down-window` | — | Cooldown seconds between scale-downs. |
+| `--scale-up-window` | — | Seconds the metric must stay above target before adding replicas. Accepts `0` to `3600`. |
+| `--scale-down-window` | — | Cooldown seconds between scale-downs. Accepts `0` to `3600`. |
 | `--model-revision` | latest | Deprecated. Model revision ID (`rv_...`) to pin. Prefer a model resource path ending in `/revisions/<rv_id>` as the positional. |
 | `--scaling-metric` / `--scaling-target` / `--scaling-percentile` | — | Autoscale on one metric (pair with a `--min`/`--max` range): metric name + target, optional percentile (`p50`/`p90`/`p95`/`p99`, latency metrics only). The CLI takes a single metric as flat flags — the JSON `scaling_metrics` array is SDK/API-only. |
 | `--placement` | — | Placement profile ID to use. |
@@ -157,7 +157,7 @@ tg endpoints update dep_abc123 --traffic-weight 0
 | Flag | Description |
 | --- | --- |
 | `--min-replicas` / `--max-replicas` | Updated replica bounds. |
-| `--scale-up-window` / `--scale-down-window` | Autoscaling stabilization windows. |
+| `--scale-up-window` / `--scale-down-window` | Autoscaling stabilization windows in seconds. Accepts `0` to `3600`. |
 | `--inactive-timeout` | Minutes without requests before the deployment stops itself: `0` (off) or `30` to `1440`. Changing it restarts the idle clock. |
 | `--scaling-metric` / `--scaling-target` / `--scaling-percentile` | Autoscale on one metric: metric name + target, plus an optional percentile (`p50`/`p90`/`p95`/`p99`, latency metrics only). The CLI takes a single metric this way; the JSON `scaling_metrics` array is SDK/API-only (see api-reference.md, Scaling Metrics). |
 | `--traffic-weight` | Capacity weight in the endpoint's traffic split. Upserts just this deployment's entry; `0` stops routing to it. |
