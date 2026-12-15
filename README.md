@@ -2,7 +2,7 @@
 
 A single agent skill providing comprehensive knowledge of the [Together AI](https://together.ai) platform — inference, training, embeddings, audio, function calling, and infrastructure.
 
-It uses **progressive disclosure**: one always-loaded description, a compact router, then one of 14 domain guides, then deep references and runnable scripts. Only the parts relevant to your task ever enter the agent's context.
+It uses **progressive disclosure**: one always-loaded description, a compact router, then one of 13 domain guides, then deep references and runnable scripts. Only the parts relevant to your task ever enter the agent's context.
 
 Each skill teaches AI coding agents how to use a specific Together AI product, including API patterns, SDK usage (Python and TypeScript), CLI commands, direct API usage, model selection, and best practices. Skills include runnable Python scripts (using the **Together Python SDK 3.x**), TypeScript examples, and CLI/API workflow guidance.
 
