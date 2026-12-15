@@ -1,14 +1,14 @@
 # Chat Model Catalog
 
-Snapshot of the serverless catalog as of 2026-10-07. Serverless availability changes often; a
+Snapshot of the serverless catalog as of 2026-12-18. Serverless availability changes often; a
 model that drops off returns `Unable to access non-serverless model`. To confirm a chat model,
 send one request with `max_tokens=1`; check the
 [deprecations page](https://docs.together.ai/docs/deprecations) for retired models and their
 replacements. `client.models.list()` and `tg models public` cannot confirm serverless
 availability.
 
-Qwen3.6 Plus, Qwen3.7 Plus, Qwen3.7 Max, and Qwen3.8 Flash return 403
-`third_party_data_sharing_blocked` unless the organization enables third-party data sharing.
+Removed from serverless on 2026-12-18 (no dedicated replacement listed): `Qwen/Qwen3.6-Plus`,
+`Qwen/Qwen3.7-Plus`, `Qwen/Qwen3.7-Max`, `Qwen/Qwen3.8-Flash`, and `Qwen/Qwen4-Max`.
 
 Source pages: [Serverless models](https://docs.together.ai/docs/serverless/models) and
 [Recommended models](https://docs.together.ai/docs/inference/recommended-models).
@@ -17,10 +17,10 @@ Source pages: [Serverless models](https://docs.together.ai/docs/serverless/model
 
 | Use Case | Model | API String | Alternatives |
 |----------|-------|-----------|-------------|
-| Chat | Kimi K3 | `moonshotai/Kimi-K3` | `zai-org/GLM-5.3`, `Qwen/Qwen3.8-2.4T-A95B` |
+| Chat | Kimi K3 | `moonshotai/Kimi-K3` | `zai-org/GLM-5.3` |
 | Reasoning | Kimi K3 | `moonshotai/Kimi-K3` | `deepseek-ai/DeepSeek-V4-Pro-0813`, `zai-org/GLM-5.3` |
 | Coding agents | GLM-5.3 | `zai-org/GLM-5.3` | `moonshotai/Kimi-K3`, `deepseek-ai/DeepSeek-V4-Flash-0731` |
-| Small and fast | Qwen3.5 9B | `Qwen/Qwen3.5-9B` | `Qwen/Qwen3.8-Flash` |
+| Small and fast | Qwen3.5 9B | `Qwen/Qwen3.5-9B` | - |
 | Mid-size general | DeepSeek V4.1 Flash | `deepseek-ai/DeepSeek-V4.1-Flash` | `zai-org/GLM-5.3-Flash` |
 | Function calling | GLM-5.3 Flash | `zai-org/GLM-5.3-Flash` | `deepseek-ai/DeepSeek-V4-Flash-0731` |
 | Batch (50% discount) | Llama 3.3 70B Turbo | `meta-llama/Llama-3.3-70B-Instruct-Turbo` | - |
@@ -49,10 +49,6 @@ structured outputs are supported.
 | OpenAI | GPT-OSS 120B | `openai/gpt-oss-120b` | 131,072 | 0.15 / 0.60 | Yes | Yes |
 | Meta | Llama 3.3 70B Instruct Turbo | `meta-llama/Llama-3.3-70B-Instruct-Turbo` | 131,072 | 1.04 / 1.04 | Yes | Yes |
 | Qwen | Qwen3.8 2.4T A95B | `Qwen/Qwen3.8-2.4T-A95B` | - | 2.00 / 6.00 | - | - |
-| Qwen | Qwen3.7 Max | `Qwen/Qwen3.7-Max` | - | 1.50 / 4.50 | - | - |
-| Qwen | Qwen3.7 Plus | `Qwen/Qwen3.7-Plus` | 1,000,000 | 0.32 / 1.28 | - | - |
-| Qwen | Qwen3.6 Plus | `Qwen/Qwen3.6-Plus` | 1,000,000 | 0.50 / 3.00 | - | - |
-| Qwen | Qwen3.8 Flash | `Qwen/Qwen3.8-Flash` | 1,000,000 | 0.09 / 0.282 | - | - |
 | Meta | Muse Glimmer 30B | `meta-models/Muse-Glimmer-30B` | 131,072 | 0.35 / 1.50 | - | - |
 | Prism ML | Ternary Bonsai 27B | `Prism-ML/Ternary-Bonsai-27B` | 262,144 | free | - | - |
 | Together AI | Tev1 4B Experimental | `together/Tev1-4B-experimental` | 32,768 | 0.042 / free | - | - |
@@ -70,7 +66,6 @@ Start with `Qwen/Qwen3.5-9B` unless the task needs a larger model.
 Checked 2026-11-18 by sending each model an image and reading its answer. `MiniMaxAI/MiniMax-M3`
 left the serverless list and is gone from this table. `MiniMaxAI/MiniMax-M3.1-Flash`,
 `moonshotai/Kimi-K3.1-Pro`, and `thinkingmachines/Inkling-2-Small` also answered image requests.
-`Qwen/Qwen4-Max` only streams and was not tested.
 
 ## Moderation Models
 
