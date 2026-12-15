@@ -26,7 +26,6 @@ read both.
 | Kimi K3 | `moonshotai/Kimi-K3` | Hybrid (on by default) | 1M | Yes |
 | DeepSeek V4 Pro 0813 | `deepseek-ai/DeepSeek-V4-Pro-0813` | Hybrid (on by default) | 1M | Yes |
 | GLM-5.2 | `zai-org/GLM-5.2` | Hybrid (on by default) | 512K | Yes |
-| Qwen3.6 Plus | `Qwen/Qwen3.6-Plus` | Hybrid (on by default) | 1M | No |
 | Qwen3.5 9B | `Qwen/Qwen3.5-9B` | Hybrid (on by default) | 262K | Yes |
 | GPT-OSS 120B | `openai/gpt-oss-120b` | Adjustable effort | 128K | Yes |
 
@@ -46,17 +45,17 @@ Which control a model honors differs by model, and the API answers HTTP 200 to a
 model ignores. So a setting can look accepted and change nothing.
 
 Measured 2026-11-18 on serverless with one date-arithmetic prompt that has a two-word answer,
-`max_tokens: 1200`, and one or two requests per cell (non-streaming, except Qwen3.6 Plus, which
-only streams). Each number is one request's `usage.completion_tokens_details.reasoning_tokens`.
-`cap` means the request hit `max_tokens` while still reasoning and returned empty `content`.
-`off` means no reasoning tokens and no trace. The samples are small and these behaviors change,
-so treat the table as a starting point and measure on your own prompt.
+`max_tokens: 1200`, and one or two requests per cell (non-streaming). Each number is one
+request's `usage.completion_tokens_details.reasoning_tokens`. `cap` means the request hit
+`max_tokens` while still reasoning and returned empty `content`. `off` means no reasoning tokens
+and no trace. The samples are small and these behaviors change, so treat the table as a starting
+point and measure on your own prompt. `Qwen/Qwen3.6-Plus` was in this matrix when measured; it
+left serverless on 2026-12-18 and is omitted below.
 
 | Model | Default | `reasoning: {"enabled": false}` | `chat_template_kwargs` `enable_thinking: false` / `thinking: false` | `reasoning_effort: "low"` | `"high"` | `"none"` | Trace field |
 |---|---|---|---|---|---|---|---|
 | `openai/gpt-oss-120b` | 235, 858 | ignored (911) | ignored (966 / 1135) | 299, 474 | cap, cap | accepted (768) | `reasoning_content` |
 | `Qwen/Qwen3.5-9B` | cap, cap | off | off / off | cap, cap | cap, cap | off | `reasoning_content` |
-| `Qwen/Qwen3.6-Plus` | 2136, 2211 | off | off / off | 1487, 1755 | 1695, 2045 | off | `reasoning` |
 | `moonshotai/Kimi-K3` | 484, 890 | off | off / off | 209, 225 | 361, 437 | off | `reasoning_content` |
 | `deepseek-ai/DeepSeek-V4-Pro-0813` | 709, 770 | ignored (438) | off / off | 563, 736 | 581, 723 | accepted (483) | `reasoning_content` |
 | `deepseek-ai/DeepSeek-V4.1-Flash` | 385, 532 | off | off / off | 315, 401 | 454, 485 | off | `reasoning_content` |
@@ -67,34 +66,31 @@ so treat the table as a starting point and measure on your own prompt.
 | `meta-models/Muse-Glimmer-30B` | cap, cap | ignored (1068) | ignored (1036 / 984) | 355, 460 | 1172, cap | accepted (428) | `reasoning` |
 
 Muse Glimmer 30B returned no `reasoning_tokens` in `usage`, so its numbers are
-`completion_tokens`. "Trace field" is the key on the response message (for Qwen3.6 Plus, on the
-streaming delta). Streaming deltas used the same key as the message on the five models checked:
-GPT-OSS 120B, Qwen3.5 9B, Kimi K3, DeepSeek V4 Pro 0813, and Muse Glimmer 30B.
+`completion_tokens`. "Trace field" is the key on the response message (or streaming delta).
+Streaming deltas used the same key as the message on the five models checked: GPT-OSS 120B,
+Qwen3.5 9B, Kimi K3, DeepSeek V4 Pro 0813, and Muse Glimmer 30B.
 
 What the measurements say:
 
-- **Turning reasoning off.** `reasoning: {"enabled": false}` worked on Qwen3.5 9B, Qwen3.6 Plus,
-  Kimi K3, DeepSeek V4.1 Flash, GLM-5.2, and MiniMax M3.1 Flash. DeepSeek V4 Pro 0813 ignored it
-  and went off only with `chat_template_kwargs` (`{"enable_thinking": false}` or
-  `{"thinking": false}`). MiniMax M3.1 Flash is the reverse: it ignored both `chat_template_kwargs`
-  keys. GPT-OSS 120B, GLM-5.3, GLM-5.3 Flash, and Muse Glimmer 30B kept reasoning under
+- **Turning reasoning off.** `reasoning: {"enabled": false}` worked on Qwen3.5 9B, Kimi K3,
+  DeepSeek V4.1 Flash, GLM-5.2, and MiniMax M3.1 Flash. DeepSeek V4 Pro 0813 ignored it and went
+  off only with `chat_template_kwargs` (`{"enable_thinking": false}` or `{"thinking": false}`).
+  MiniMax M3.1 Flash is the reverse: it ignored both `chat_template_kwargs` keys. GPT-OSS 120B,
+  GLM-5.3, GLM-5.3 Flash, and Muse Glimmer 30B kept reasoning under
   `reasoning: {"enabled": false}` and under both `chat_template_kwargs` keys.
 - **`reasoning_effort`.** `low` cut reasoning well below the default in both samples on GLM-5.3
   (55 and 57 against 853 and 946), GLM-5.3 Flash, Kimi K3, and MiniMax M3.1 Flash. On GPT-OSS 120B
   and Muse Glimmer 30B, `low` finished in a few hundred tokens where `high` hit the cap or came
-  within 30 tokens of it. On DeepSeek V4 Pro 0813, GLM-5.2, and Qwen3.6 Plus, `low` and `high`
-  overlapped, and on DeepSeek V4.1 Flash the gap was small, so the level made no clear difference
-  there. On Qwen3.5 9B every request with reasoning on hit the cap, so its effort levels could
-  not be compared.
-- **`reasoning_effort: "none"`** turned reasoning off on Qwen3.5 9B, Qwen3.6 Plus, Kimi K3,
-  DeepSeek V4.1 Flash, and GLM-5.2. GLM-5.3 rejected it with HTTP 400
-  `reasoning_effort_not_allowed` ("only low, high or max is allowed for this model"). The other
-  five accepted it and kept reasoning.
+  within 30 tokens of it. On DeepSeek V4 Pro 0813 and GLM-5.2, `low` and `high` overlapped, and on
+  DeepSeek V4.1 Flash the gap was small, so the level made no clear difference there. On Qwen3.5
+  9B every request with reasoning on hit the cap, so its effort levels could not be compared.
+- **`reasoning_effort: "none"`** turned reasoning off on Qwen3.5 9B, Kimi K3, DeepSeek V4.1 Flash,
+  and GLM-5.2. GLM-5.3 rejected it with HTTP 400 `reasoning_effort_not_allowed` ("only low, high
+  or max is allowed for this model"). The other five accepted it and kept reasoning.
 - **Reasoning off cost accuracy on this prompt.** With reasoning on, all 72 answers that completed
   were correct. With it off, 15 of 23 were. Check accuracy before you ship an off switch.
 - **Budget for the trace.** With no control set, Qwen3.5 9B, GLM-5.2, and Muse Glimmer 30B spent
-  all 1,200 tokens on reasoning and returned empty `content`. Qwen3.6 Plus returned 2,143 and
-  2,218 completion tokens with `max_tokens: 1200`, so the limit did not hold there.
+  all 1,200 tokens on reasoning and returned empty `content`.
 - **Confirm a control worked.** Compare `reasoning_tokens` (or `completion_tokens` where there
   are none) with and without the control on the same prompt, a few times. The status code does
   not tell you.
@@ -175,7 +171,6 @@ all of them honor it.
 **Models that honored `reasoning={"enabled": False}` when measured on 2026-11-18** (all reason by
 default):
 - `Qwen/Qwen3.5-9B`
-- `Qwen/Qwen3.6-Plus`
 - `moonshotai/Kimi-K3`
 - `zai-org/GLM-5.2`
 - `deepseek-ai/DeepSeek-V4.1-Flash`
@@ -323,9 +318,9 @@ response = client.chat.completions.create(
 
 Most reasoning models return the chain of thought in a dedicated field on the response message or
 streaming delta, but the field name depends on the model and has changed over time. Observed
-2026-11-18: Qwen3.6 Plus and Muse Glimmer 30B use `reasoning`; GPT-OSS 120B, Qwen3.5 9B, Kimi K3,
-DeepSeek V4 Pro 0813, DeepSeek V4.1 Flash, GLM-5.2, GLM-5.3, GLM-5.3 Flash, and MiniMax M3.1 Flash
-use `reasoning_content`. On 2026-10-07, GPT-OSS and Qwen3.5 9B used `reasoning`. Read both.
+2026-11-18: Muse Glimmer 30B uses `reasoning`; GPT-OSS 120B, Qwen3.5 9B, Kimi K3, DeepSeek V4 Pro
+0813, DeepSeek V4.1 Flash, GLM-5.2, GLM-5.3, GLM-5.3 Flash, and MiniMax M3.1 Flash use
+`reasoning_content`. On 2026-10-07, GPT-OSS and Qwen3.5 9B used `reasoning`. Read both.
 
 Use the same key for input and output: when you send a prior assistant turn back for preserved
 thinking or multi-turn tool calling, return the trace unmodified under the key it arrived on
@@ -405,8 +400,8 @@ prompt tokens) live on `response.usage` when a model reports them, but their **l
 model**, so read both shapes defensively. A model can also report no reasoning count at all: Muse
 Glimmer 30B returned none on 2026-11-18. For such a model, compare `completion_tokens`.
 
-- **Reasoning models** (for example `deepseek-ai/DeepSeek-V4-Pro-0813`, `Qwen/Qwen3.6-Plus`,
-  `zai-org/GLM-5.2`) nest them OpenAI-style:
+- **Reasoning models** (for example `deepseek-ai/DeepSeek-V4-Pro-0813`, `zai-org/GLM-5.2`) nest
+  them OpenAI-style:
   - `usage.completion_tokens_details.reasoning_tokens`
   - `usage.prompt_tokens_details.cached_tokens`
 - **Some non-reasoning models** (for example `meta-llama/Llama-3.3-70B-Instruct-Turbo`) return

@@ -1,8 +1,9 @@
 # Together AI: Audio
 
 Text-to-speech (REST, streaming, realtime WebSocket) and speech-to-text (transcription,
-translation, diarization, timestamps, realtime). Serverless TTS includes `hexgrad/Kokoro-82M`,
-`cartesia/sonic-3`, and `canopylabs/orpheus-3b-0.1-ft`; STT includes
+translation, diarization, timestamps, realtime). Serverless TTS includes `hexgrad/Kokoro-82M`
+(Together's recommended pick), `Qwen/Qwen3-TTS-12Hz-1.7B`, `cartesia/sonic`, and
+`cartesia/sonic-2`; `cartesia/sonic-3` left serverless on 2026-12-18. STT includes
 `openai/whisper-large-v3` and `nvidia/parakeet-tdt-0.6b-v3`.
 
 ## Workflow
@@ -39,7 +40,7 @@ translation, diarization, timestamps, realtime). Serverless TTS includes `hexgra
 | [scripts/audio/tts_websocket.py](scripts/audio/tts_websocket.py) | 137 | realtime TTS over WebSocket | live or conversational speech |
 | [scripts/audio/stt_transcribe.py](scripts/audio/stt_transcribe.py) (.ts) | 221 | transcription, translation, diarization, timestamps | transcribing files |
 | [scripts/audio/stt_realtime.py](scripts/audio/stt_realtime.py) | 125 | realtime STT over WebSocket | live captions or voice input |
-| [references/audio/tts-models.md](references/audio/tts-models.md) | 227 | TTS models, REST and streaming parameters, WebSocket protocol, voice lists | choosing a voice or TTS parameter |
+| [references/audio/tts-models.md](references/audio/tts-models.md) | 229 | TTS models, REST and streaming parameters, WebSocket protocol, voice lists | choosing a voice or TTS parameter |
 | [references/audio/stt-models.md](references/audio/stt-models.md) | 303 | STT models, input formats, limits, response formats, realtime protocol, errors | an STT parameter, limit, or error |
 
 ## Docs
