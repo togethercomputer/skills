@@ -29,7 +29,7 @@ Keep the router lean and the menus precise.
 
 ## Domain registry
 
-There are 14 domain guides under `skills/together-ai/domains/`:
+There are 13 domain guides under `skills/together-ai/domains/`:
 
 <domains>
 - **audio.md** (Audio): Text-to-speech (REST, streaming, realtime WebSocket) and speech-to-text (transcription, translation, diarization, timestamps, realtime).
@@ -40,11 +40,10 @@ There are 14 domain guides under `skills/together-ai/domains/`:
 - **embeddings.md** (Embeddings and Reranking): **Together does not currently offer embedding or rerank models.** Checked 2026-10-07.
 - **fine-tuning.md** (Fine-Tuning): Adapt a model on your data: LoRA (default), full fine-tuning, DPO preference tuning, VLM, function-calling, and reasoning tuning, plus bring-your-own-model uploads.
 - **gpu-clusters.md** (GPU Clusters): GPU clusters (H100, H200, B200, B300, and other types; availability varies by region) with Kubernetes or Slurm, shared storage, and credentials, for distributed training, multi-node inference, and HPC.
-- **images.md** (Images): Text-to-image generation and image editing.
+- **image-video-generation.md** (Image and Video Generation): **Serverless inference doesn't offer image or video generation models.** That covers text-to-image, image editing, text-to-video, and image-to-video.
 - **kueue.md** (Kueue on Together GPU clusters): Kueue is a Kubernetes-native job queueing controller.
 - **sandboxes.md** (Sandboxes): Together code sandbox runs commands and code in isolated VMs built from Docker-image snapshots, for model-generated code, agent tool calls, data analysis, and RL rollout environments.
 - **togetherlink.md** (TogetherLink): TogetherLink (`togetherlink`, alias `tlink`; beta) runs coding agents and desktop apps you already have on models hosted by Together AI: Claude Code, Codex, OpenCode, Pi Code, Claude Desktop and Cowork, and ChatGPT Desktop.
-- **video.md** (Video): Text-to-video and image-to-video, billed per video.
 - **volcano.md** (Volcano on Together GPU clusters): Volcano is a Kubernetes-native batch scheduler.
 
 </domains>
@@ -52,7 +51,7 @@ There are 14 domain guides under `skills/together-ai/domains/`:
 ## Skill registry
 
 <skills>
-- **together-ai**: Together AI platform skill covering every product area: chat completions and streaming text generation, tool calling, structured outputs, reasoning and vision models; image generation and editing (FLUX, Kontext); video generation; text-to-speech and speech-to-text; embeddings and reranking; fine-tuning (LoRA, full, DPO, VLM, BYOM); batch inference; code sandboxes; dedicated model inference (tg endpoints, deployments, autoscaling, traffic splits, model and LoRA uploads); dedicated containers (Sprocket, Jig); GPU clusters (Kubernetes, Slurm) with Kueue or Volcano scheduling; and TogetherLink (tlink, tclaude) for running Claude Code, Codex, OpenCode, or desktop apps on Together models. Reach for it whenever the user builds, debugs, deploys, trains, or operates anything on Together AI, or mentions the together SDK, the tg CLI, TogetherLink, api.together.ai, TOGETHER_API_KEY, or a Together-hosted model id. The skill body routes each request to the matching domain guide.
+- **together-ai**: Together AI platform skill covering every product area: chat completions and streaming text generation, tool calling, structured outputs, reasoning and vision models; image and video generation (no serverless models); text-to-speech and speech-to-text; embeddings and reranking; fine-tuning (LoRA, full, DPO, VLM, BYOM); batch inference; code sandboxes; dedicated model inference (tg endpoints, deployments, autoscaling, traffic splits, model and LoRA uploads); dedicated containers (Sprocket, Jig); GPU clusters (Kubernetes, Slurm) with Kueue or Volcano scheduling; and TogetherLink (tlink, tclaude) for running Claude Code, Codex, OpenCode, or desktop apps on Together models. Reach for it whenever the user builds, debugs, deploys, trains, or operates anything on Together AI, or mentions the together SDK, the tg CLI, TogetherLink, api.together.ai, TOGETHER_API_KEY, or a Together-hosted model id. The skill body routes each request to the matching domain guide.
 
 </skills>
 
@@ -74,7 +73,7 @@ togetherai-skills/
         │   └── openai.yaml       # UI metadata for OpenAI/Codex surfaces
         ├── domains/              # Level 3 — one guide per product area
         │   ├── chat-completions.md
-        │   ├── images.md
+        │   ├── audio.md
         │   └── ...
         ├── references/           # Level 4 — deep docs, one subdir per area
         │   └── AREA/
@@ -89,7 +88,7 @@ togetherai-skills/
 
 Every path written inside the skill — in `SKILL.md` and in every `domains/*.md` — is relative to
 the **skill root** (`skills/together-ai/`), not to the file containing the link. So a domain guide
-links to `references/images/models.md`, never `../references/images/models.md`.
+links to `references/audio/tts-models.md`, never `../references/audio/tts-models.md`.
 `scripts/quick_validate.py` enforces this for both `SKILL.md` and every domain guide.
 
 ## Working with skills
@@ -177,7 +176,6 @@ These are the correct SDK 3.x method names. Do NOT use v1 or 2.x patterns (see t
 | Dedicated inference, clusters | `client.endpoints`, `client.models`, `client.clusters` | `client.beta.endpoints`, `client.beta.models`, `client.beta.clusters` |
 | Project ID | `client.whoami().project.id` | `client.whoami().project_id` |
 | Custom base URL | `base_url="https://api-inference.together.ai"` | `base_url="https://api-inference.together.ai/v1"` |
-| Video keyframes | `media={"frame_images": [...]}` | `frame_images=[...]` |
 
 ### Quality expectations
 

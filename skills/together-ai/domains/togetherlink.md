@@ -5,8 +5,8 @@ have on models hosted by Together AI: Claude Code, Codex, OpenCode, Pi Code, Cla
 Cowork, and ChatGPT Desktop. Each tool connects directly to TogetherLink's hosted gateway; nothing
 runs locally and normal config files are not modified.
 
-Hand-offs: calling Together models from the user's own code is `domains/chat-completions.md`;
-generating images from code with a chosen model is `domains/images.md`.
+Hand-offs: calling Together models from the user's own code is `domains/chat-completions.md`.
+Generating images or video from the user's own code is `domains/image-video-generation.md`.
 
 ## Workflow
 

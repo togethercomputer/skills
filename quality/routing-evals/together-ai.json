@@ -89,15 +89,15 @@
   },
   {
     "query": "Generate a FLUX.2 product hero image on Together AI and save it locally as PNG.",
-    "expected_domain": "domains/images.md"
+    "expected_domain": "domains/image-video-generation.md"
   },
   {
     "query": "Edit an uploaded image with Together AI Kontext so the background becomes a rainy cyberpunk alley.",
-    "expected_domain": "domains/images.md"
+    "expected_domain": "domains/image-video-generation.md"
   },
   {
     "query": "Apply two LoRA adapters to a Together AI image generation request for a stylized portrait.",
-    "expected_domain": "domains/images.md"
+    "expected_domain": "domains/image-video-generation.md"
   },
   {
     "query": "Install Kueue on my Together AI cluster and gate GPU jobs on quota so they queue until capacity frees up.",
@@ -129,15 +129,15 @@
   },
   {
     "query": "Create a text-to-video workflow on Together AI that polls until completion and downloads the MP4.",
-    "expected_domain": "domains/video.md"
+    "expected_domain": "domains/image-video-generation.md"
   },
   {
     "query": "Animate this product image with first-frame control on Together AI and save the finished clip locally.",
-    "expected_domain": "domains/video.md"
+    "expected_domain": "domains/image-video-generation.md"
   },
   {
     "query": "I need help choosing between Veo, Kling, and PixVerse models for a Together AI video generation job.",
-    "expected_domain": "domains/video.md"
+    "expected_domain": "domains/image-video-generation.md"
   },
   {
     "query": "Install Volcano on my Together AI Kubernetes cluster and run a gang-scheduled multi-node training job.",
@@ -165,7 +165,7 @@
   },
   {
     "query": "Animate a product photo into a five-second video with Together AI.",
-    "expected_domain": "domains/video.md",
+    "expected_domain": "domains/image-video-generation.md",
     "near_miss": true
   },
   {
@@ -230,7 +230,12 @@
   },
   {
     "query": "Make a still product shot, no motion.",
-    "expected_domain": "domains/images.md",
+    "expected_domain": "domains/image-video-generation.md",
+    "near_miss": true
+  },
+  {
+    "query": "Describe what is in this product photo using a Together AI vision model.",
+    "expected_domain": "domains/chat-completions.md",
     "near_miss": true
   },
   {
@@ -289,7 +294,7 @@
   },
   {
     "query": "Generate a FLUX image with the Together SDK and pick the model explicitly.",
-    "expected_domain": "domains/images.md",
+    "expected_domain": "domains/image-video-generation.md",
     "near_miss": true
   }
 ]

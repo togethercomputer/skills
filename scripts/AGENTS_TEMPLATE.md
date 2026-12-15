@@ -63,7 +63,7 @@ togetherai-skills/
         │   └── openai.yaml       # UI metadata for OpenAI/Codex surfaces
         ├── domains/              # Level 3 — one guide per product area
         │   ├── chat-completions.md
-        │   ├── images.md
+        │   ├── audio.md
         │   └── ...
         ├── references/           # Level 4 — deep docs, one subdir per area
         │   └── AREA/
@@ -78,7 +78,7 @@ togetherai-skills/
 
 Every path written inside the skill — in `SKILL.md` and in every `domains/*.md` — is relative to
 the **skill root** (`skills/together-ai/`), not to the file containing the link. So a domain guide
-links to `references/images/models.md`, never `../references/images/models.md`.
+links to `references/audio/tts-models.md`, never `../references/audio/tts-models.md`.
 `scripts/quick_validate.py` enforces this for both `SKILL.md` and every domain guide.
 
 ## Working with skills
@@ -166,7 +166,6 @@ These are the correct SDK 3.x method names. Do NOT use v1 or 2.x patterns (see t
 | Dedicated inference, clusters | `client.endpoints`, `client.models`, `client.clusters` | `client.beta.endpoints`, `client.beta.models`, `client.beta.clusters` |
 | Project ID | `client.whoami().project.id` | `client.whoami().project_id` |
 | Custom base URL | `base_url="https://api-inference.together.ai"` | `base_url="https://api-inference.together.ai/v1"` |
-| Video keyframes | `media={"frame_images": [...]}` | `frame_images=[...]` |
 
 ### Quality expectations
 

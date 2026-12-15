@@ -1,6 +1,6 @@
 # Together AI Skills for Coding Agents
 
-A single agent skill providing comprehensive knowledge of the [Together AI](https://together.ai) platform — inference, training, embeddings, audio, video, images, function calling, and infrastructure.
+A single agent skill providing comprehensive knowledge of the [Together AI](https://together.ai) platform — inference, training, embeddings, audio, function calling, and infrastructure.
 
 It uses **progressive disclosure**: one always-loaded description, a compact router, then one of 14 domain guides, then deep references and runnable scripts. Only the parts relevant to your task ever enter the agent's context.
 
@@ -32,11 +32,10 @@ Each skill contains:
 | **embeddings.md** | **Together does not currently offer embedding or rerank models.** Checked 2026-10-07. | `embed_and_rerank.py`, `embed_and_rerank.ts`, `rag_pipeline.py`, `semantic_search.py` |
 | **fine-tuning.md** | Adapt a model on your data: LoRA (default), full fine-tuning, DPO preference tuning, VLM, function-calling, and reaso... | `dpo_workflow.py`, `finetune_workflow.py`, `function_calling_finetune.py`, `reasoning_finetune.py`, `vlm_finetune.py` |
 | **gpu-clusters.md** | GPU clusters (H100, H200, B200, B300, and other types; availability varies by region) with Kubernetes or Slurm, share... | `manage_cluster.py`, `manage_cluster.ts`, `manage_storage.py` |
-| **images.md** | Text-to-image generation and image editing. | `generate_image.py`, `generate_image.ts`, `kontext_editing.py` |
+| **image-video-generation.md** | **Serverless inference doesn't offer image or video generation models.** That covers text-to-image, image editing, te... | — |
 | **kueue.md** | Kueue is a Kubernetes-native job queueing controller. | — |
 | **sandboxes.md** | Together code sandbox runs commands and code in isolated VMs built from Docker-image snapshots, for model-generated c... | `run_in_sandbox.py`, `run_in_sandbox.ts` |
 | **togetherlink.md** | TogetherLink (`togetherlink`, alias `tlink`; beta) runs coding agents and desktop apps you already have on models hos... | — |
-| **video.md** | Text-to-video and image-to-video, billed per video. | `generate_video.py`, `generate_video.ts`, `image_to_video.py` |
 | **volcano.md** | Volcano is a Kubernetes-native batch scheduler. | — |
 <!-- END_SKILLS_TABLE -->
 
@@ -115,14 +114,6 @@ The agent will use the `together-chat-completions` skill to generate correct v2 
 
 The agent routes to the `chat-completions` domain guide for the complete tool call loop pattern, including parallel tool calls and tool_choice options.
 
-**Image generation** — Ask for image workflows:
-
-```
-> Generate a FLUX image with Together AI and save it locally as PNG
-```
-
-The agent routes to the `images` domain guide to write code with the correct model ID, base64 decoding, and file saving.
-
 **Fine-tuning** — Ask to fine-tune a model:
 
 ```
@@ -140,7 +131,7 @@ uv pip install "together>=3"
 export TOGETHER_API_KEY=your_key
 
 # Run any script directly
-python skills/together-ai/scripts/images/generate_image.py
+python skills/together-ai/scripts/chat-completions/chat_basic.py
 python skills/together-ai/scripts/audio/tts_generate.py
 python skills/together-ai/scripts/batch-inference/batch_workflow.py
 ```
