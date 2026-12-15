@@ -255,7 +255,7 @@
     "expected_domain": "domains/togetherlink.md"
   },
   {
-    "query": "Use Codex CLI on Kimi K3 via TogetherLink and generate a logo image from inside the session.",
+    "query": "Use Codex CLI on Kimi K3 via TogetherLink and keep it pinned to that model for the whole session.",
     "expected_domain": "domains/togetherlink.md"
   },
   {

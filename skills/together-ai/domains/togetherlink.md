@@ -6,7 +6,8 @@ Cowork, and ChatGPT Desktop. Each tool connects directly to TogetherLink's hoste
 runs locally and normal config files are not modified.
 
 Hand-offs: calling Together models from the user's own code is `domains/chat-completions.md`.
-Generating images or video from the user's own code is `domains/image-video-generation.md`.
+Generating images or video, in a session or from the user's own code, is
+`domains/image-video-generation.md`.
 
 ## Workflow
 
@@ -39,8 +40,6 @@ Generating images or video from the user's own code is `domains/image-video-gene
 - Headless Claude Code runs must end with `< /dev/null`, or they block on stdin forever.
 - Report spend from `togetherlink usage` or the session receipt. Claude Code's `total_cost_usd` and
   `/cost` use Anthropic prices and are wrong here; do not quote prices from memory.
-- Image generation: Claude Code, Claude Desktop, and ChatGPT Desktop sessions include an image
-  skill; elsewhere use `togetherlink image generate` or `image edit`.
 - TogetherLink blanks Claude Code's commit and PR attribution, so add a co-author trailer yourself
   if one is required.
 - It is beta and updates itself: confirm commands with `togetherlink --help` before scripting them.
@@ -49,7 +48,7 @@ Generating images or video from the user's own code is `domains/image-video-gene
 
 | File | Lines | Contains | Open when |
 |---|---|---|---|
-| [references/togetherlink/cli-reference.md](references/togetherlink/cli-reference.md) | 170 | install, every launch, account, desktop, image, and Codex Security command; key order; headless patterns per tool; troubleshooting | a command, flag, desktop integration, or error |
+| [references/togetherlink/cli-reference.md](references/togetherlink/cli-reference.md) | 146 | install, every launch, account, desktop, and Codex Security command; key order; headless patterns per tool; troubleshooting | a command, flag, desktop integration, or error |
 | [references/togetherlink/models.md](references/togetherlink/models.md) | 61 | model and price snapshot, auto router rules, pinning, Claude tier mapping, subagent behavior | choosing or pinning a model, or explaining which model served a request |
 
 ## Docs
