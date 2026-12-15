@@ -11,7 +11,7 @@ easy and **routing is the hard part** — so routing needs its own fixture.
 
 ```json
 [
-  { "query": "...", "expected_domain": "domains/video.md", "near_miss": true }
+  { "query": "...", "expected_domain": "domains/audio.md", "near_miss": true }
 ]
 ```
 

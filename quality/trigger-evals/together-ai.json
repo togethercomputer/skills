@@ -8,7 +8,7 @@
     "should_trigger": true
   },
   {
-    "query": "generate a FLUX.2 hero shot of a ceramic pour-over coffee dripper on a walnut counter, then swap the background to an overcast window using Kontext, save both as PNGs",
+    "query": "generate a hero shot of a ceramic pour-over coffee dripper on a walnut counter with an image model on together, then swap the background to an overcast window, save both as PNGs",
     "should_trigger": true
   },
   {
