@@ -1,6 +1,6 @@
 ---
 name: together-ai
-description: "Together AI platform skill covering every product area: chat completions and streaming text generation, tool calling, structured outputs, reasoning and vision models; image generation and editing (FLUX, Kontext); video generation; text-to-speech and speech-to-text; embeddings and reranking; fine-tuning (LoRA, full, DPO, VLM, BYOM); batch inference; code sandboxes; dedicated model inference (tg endpoints, deployments, autoscaling, traffic splits, model and LoRA uploads); dedicated containers (Sprocket, Jig); GPU clusters (Kubernetes, Slurm) with Kueue or Volcano scheduling; and TogetherLink (tlink, tclaude) for running Claude Code, Codex, OpenCode, or desktop apps on Together models. Reach for it whenever the user builds, debugs, deploys, trains, or operates anything on Together AI, or mentions the together SDK, the tg CLI, TogetherLink, api.together.ai, TOGETHER_API_KEY, or a Together-hosted model id. The skill body routes each request to the matching domain guide."
+description: "Together AI platform skill: chat completions (incl. US geo-specific serverless via us-api.together.ai), streaming, tool calling, structured outputs, reasoning and vision; image generation and editing (FLUX, Kontext); video; TTS/STT; embeddings and reranking; fine-tuning (LoRA, full, DPO, VLM, BYOM); batch inference; code sandboxes; dedicated model inference (tg endpoints, deployments, autoscaling, traffic splits, model and LoRA uploads); dedicated containers (Sprocket, Jig); GPU clusters (Kubernetes, Slurm) with Kueue or Volcano; TogetherLink (tlink, tclaude) for Claude Code, Codex, OpenCode, or desktop apps on Together models. Use when the user builds, debugs, deploys, trains, or operates on Together AI, or mentions the together SDK, tg CLI, TogetherLink, api.together.ai, us-api.together.ai, TOGETHER_API_KEY, or a Together-hosted model id. The skill body routes each request to the matching domain guide."
 ---
 
 # Together AI
@@ -32,7 +32,7 @@ only when it holds a detail you need. Paths are relative to this skill's directo
 
 | Guide | Use for |
 |---|---|
-| `domains/chat-completions.md` | text generation, streaming, multi-turn chat, tool calling, JSON output, reasoning and vision models |
+| `domains/chat-completions.md` | text generation, streaming, multi-turn chat, tool calling, JSON output, reasoning and vision models; US geo-specific serverless endpoint (`us-api.together.ai`) |
 | `domains/images.md` | text-to-image, image editing (Kontext), reference images |
 | `domains/video.md` | text-to-video, image-to-video, keyframes |
 | `domains/audio.md` | TTS (REST, streaming, WebSocket), transcription, translation, diarization, realtime STT |
@@ -69,9 +69,11 @@ calling the API from the user's own code is `chat-completions` or `images`. A ta
 - **Do not retry errors that cannot succeed.** 400 non-serverless model, 401, 402
   `insufficient balance` (account-wide; another model will not help), 403, and 404 need a different
   input or a human. A 403 `third_party_data_sharing_blocked` means the organization must enable
-  third-party data sharing for that partner-hosted model (for example FLUX.2 or Qwen Plus). Retry
-  only 429, 5xx, and a 409 `endpoint_not_ready` (next rule), with backoff, a few times, then
-  report.
+  third-party data sharing for that partner-hosted model (for example FLUX.2 or Qwen Plus). A 404
+  `region_unavailable` on `us-api` means the model is not offered for US-only processing: pick a
+  supported model on that same endpoint; do not fall back to `api.together.ai` when US residency is
+  required. Retry only 429, 5xx, and a 409 `endpoint_not_ready` (next rule), with backoff, a few
+  times, then report.
 - **On your own dedicated endpoint, `endpoint_not_ready` depends on the status code.** HTTP 409
   means no deployment on the endpoint is ready yet: retry with a short backoff. It can continue
   briefly after a deployment reports `READY`. HTTP 400 means every deployment is stopped: restart
