@@ -1,35 +1,37 @@
 # Together AI: Video
 
-Text-to-video and image-to-video, billed per video. Every request is an **async job**: create,
-poll to a terminal state, then download. Still images go to `domains/images.md`.
+**Serverless inference doesn't offer video generation models.** That covers text-to-video,
+image-to-video, and keyframe workflows. The
+[deprecations page](https://docs.together.ai/docs/deprecations) lists the models that were
+available (removal date 2026-12-18). Still images go to `domains/images.md`.
 
-## Workflow
+Calls to old video model IDs fail with `Unable to access non-serverless model`,
+`model_not_available`, or a related endpoint error. Retrying, or trying other video IDs from
+memory, will not help.
 
-1. Decide text-to-video or image-to-video (first and/or last keyframe).
-2. Pick the model by duration, resolution, keyframe and audio support; for example
-   `google/veo-3.1`, `ByteDance/Seedance-2.0`, `minimax/hailuo-02`, `Wan-AI/wan2.7-i2v`.
-3. `client.videos.create(...)`, then poll `client.videos.retrieve(job.id)` every 10 to 60 seconds
-   until `completed`, `failed`, or `cancelled` (it passes through `queued` and `in_progress`).
-4. Download `outputs.video_url` immediately; the signed URL expires.
+## What to do
 
-## Rules
-
-- Do not treat video like a synchronous image call, and do not end the task while a job you
-  submitted is still `queued` or `in_progress`.
-- Keyframe and reference-image support are model-specific; check before promising them.
-- Set dimensions and duration explicitly rather than relying on defaults.
-- HTTP 402 `insufficient balance` is an account problem; switching models will not help.
+1. Tell the user that serverless inference has no video generation models. Do not write
+   `client.videos.create(...)` against a serverless model ID, and do not start an async video job
+   that cannot complete on serverless.
+2. If the user wants to run a video generation model themselves, they can deploy it in their own
+   container with dedicated container inference: `domains/dedicated-containers.md`. See the
+   [Wan dedicated-container example](https://docs.together.ai/docs/dedicated-containers-video).
+   A deployment bills while it runs, so create one only when asked.
+3. Otherwise ask the user how to proceed. Do not pick another provider silently.
+4. Video *understanding* (passing a video URL into a vision chat model) still works:
+   `domains/chat-completions.md`.
 
 ## Open next
 
 | File | Lines | Contains | Open when |
 |---|---|---|---|
-| [scripts/video/generate_video.py](scripts/video/generate_video.py) (.ts) | 130 | text-to-video, polling loop, reference images, download | generating from a prompt |
-| [scripts/video/image_to_video.py](scripts/video/image_to_video.py) | 162 | first/last keyframe control | animating an image |
-| [references/video/models.md](references/video/models.md) | 59 | model table, per-model dimensions, feature support, prompt limits | choosing a model or size |
-| [references/video/api-reference.md](references/video/api-reference.md) | 328 | create and status fields, job statuses, polling pattern, guidance and steps, troubleshooting | a parameter or failure not covered above |
+| [references/video/models.md](references/video/models.md) | 25 | empty serverless catalog note and former video model IDs | checking a retired ID |
+| [references/video/api-reference.md](references/video/api-reference.md) | 15 | note that `/v2/videos` has no serverless models | someone asks about the old videos API |
 
 ## Docs
 
-- [Videos Overview](https://docs.together.ai/docs/inference/videos/overview)
-- [Create Video API](https://docs.together.ai/reference/create-videos)
+- [Image and video models](https://docs.together.ai/docs/serverless/models#image-and-video-models)
+- [Deprecations](https://docs.together.ai/docs/deprecations)
+- [Dedicated container inference](https://docs.together.ai/docs/dedicated-container-inference)
+- [Video generation in a dedicated container](https://docs.together.ai/docs/dedicated-containers-video)

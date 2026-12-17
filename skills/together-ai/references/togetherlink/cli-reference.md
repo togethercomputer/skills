@@ -1,7 +1,7 @@
 # TogetherLink CLI Reference
 
 Commands and flags as of CLI v0.9.82 (2026-10-13). TogetherLink is beta and updates itself; confirm
-with `togetherlink --help` and `togetherlink image --help`. Source of truth for behavior:
+with `togetherlink --help`. Source of truth for behavior:
 [Together Link docs](https://docs.together.ai/docs/togetherlink).
 
 ## Contents
@@ -12,7 +12,6 @@ with `togetherlink --help` and `togetherlink image --help`. Source of truth for 
 - [Global Flags and API Keys](#global-flags-and-api-keys)
 - [Account and Information Commands](#account-and-information-commands)
 - [Desktop Integrations](#desktop-integrations)
-- [Image Commands](#image-commands)
 - [Codex Security](#codex-security)
 - [Headless Pattern](#headless-pattern)
 - [Troubleshooting](#troubleshooting)
@@ -72,7 +71,7 @@ an exported one. Project `.env` files are not read.
 | Command | Purpose |
 |---|---|
 | `togetherlink configure` | Add or replace API keys (validates the Together key; optionally asks for an Anthropic key) |
-| `togetherlink usage [--last 7d]` | Spend tracked by the cloud gateway across sessions, tokens and images |
+| `togetherlink usage [--last 7d]` | Spend tracked by the cloud gateway across sessions |
 | `togetherlink models` | Models, Claude tiers, context, and prices (alias `togetherlink list`) |
 | `togetherlink update` | Update to the latest release (it also checks for updates on its own) |
 | `togetherlink --version` | Installed version |
@@ -101,29 +100,6 @@ Each desktop app gets a persistent profile owned by TogetherLink that stores the
   running app.
 - TogetherLink reads but never rewrites the normal `~/.codex` home. Native web search is disabled
   in the ChatGPT Desktop profile.
-
-## Image Commands
-
-```text
-togetherlink image generate --prompt TEXT [--aspect RATIO] [--quality auto|draft|standard|best]
-                            [--seed INT] [--out PATH] [--force] [--json]
-togetherlink image edit --image PATH [--image PATH ...] --prompt TEXT [--aspect RATIO]
-                        [--quality auto|draft|standard|best] [--seed INT] [--out PATH] [--force] [--json]
-```
-
-| Flag | Meaning |
-|---|---|
-| `--prompt` | Text prompt (required) |
-| `--image` | Input image for `edit`; repeat for several references |
-| `--aspect` | `1:1`, `16:9`, `9:16`, `4:3`, `3:4`, `3:2`, `2:3`, or `1.91:1`; without it the model chooses (usually square) |
-| `--quality` | `auto` (default), `draft`, `standard`, or `best` |
-| `--seed` | Integer seed for repeatable output |
-| `--out` | Output path; default `output/imagegen/output.png` |
-| `--force` | Overwrite an existing output file |
-| `--json` | Machine-readable result |
-
-The image model is selected remotely, and exact pixel sizes vary by model, so resize or crop when a
-precise size matters. Image spend appears in `togetherlink usage`, separately from token spend.
 
 ## Codex Security
 
