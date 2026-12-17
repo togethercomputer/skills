@@ -36,21 +36,16 @@ def submit_and_poll(payload: dict, priority: int = 1) -> dict:
             request_id=job.request_id,
             model=DEPLOYMENT,
         )
-        print(f"  Status: {status.status}", end="")
-
-        # Show progress if available
-        if hasattr(status, "info") and status.info:
-            progress = status.info.get("progress")
-            if progress is not None:
-                print(f" | Progress: {progress:.0%}", end="")
-        print()
+        print(f"  Status: {status.status}")
 
         if status.status == "done":
             print(f"  Outputs: {status.outputs}")
             return {"status": "done", "outputs": status.outputs}
         elif status.status == "failed":
-            print(f"  Error: {getattr(status, 'error', 'unknown')}")
-            return {"status": "failed", "error": getattr(status, "error", None)}
+            info = getattr(status, "info", None) or {}
+            error = info.get("error") if isinstance(info, dict) else getattr(info, "error", None)
+            print(f"  Error: {error or 'unknown'}")
+            return {"status": "failed", "error": error}
         elif status.status == "canceled":
             print("  Job was canceled")
             return {"status": "canceled"}
@@ -80,6 +75,10 @@ def check_status(request_id: str) -> dict:
     print(f"Job {request_id}: {status.status}")
     if status.status == "done":
         print(f"  Outputs: {status.outputs}")
+    elif status.status == "failed":
+        info = getattr(status, "info", None) or {}
+        error = info.get("error") if isinstance(info, dict) else getattr(info, "error", None)
+        print(f"  Error: {error or 'unknown'}")
     return {"status": status.status, "outputs": getattr(status, "outputs", None)}
 
 
