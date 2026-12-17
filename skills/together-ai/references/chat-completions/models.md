@@ -13,6 +13,14 @@ Qwen3.6 Plus, Qwen3.7 Plus, Qwen3.7 Max, and Qwen3.8 Flash return 403
 Source pages: [Serverless models](https://docs.together.ai/docs/serverless/models) and
 [Recommended models](https://docs.together.ai/docs/inference/recommended-models).
 
+## Contents
+
+- Recommended Models by Use Case
+- Full Serverless Chat Catalog
+- Vision Models (serverless)
+- Geo-specific inference (US)
+- Moderation Models
+
 ## Recommended Models by Use Case
 
 | Use Case | Model | API String | Alternatives |
