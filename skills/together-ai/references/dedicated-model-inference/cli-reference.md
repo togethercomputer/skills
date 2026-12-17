@@ -117,8 +117,8 @@ weights download and hardware is allocated.
 ## endpoints ls / get
 
 ```bash
-tg endpoints ls [--limit N] [--after CURSOR] [--org]
-tg endpoints get ep_abc123    # endpoint detail: split + each deployment's state/replicas
+tg endpoints ls [--limit N] [--after CURSOR] [--org] [--public]
+tg endpoints get ep_abc123    # endpoint detail: split + up to 10 newest deployments
 tg endpoints get dep_abc123   # deployment detail (parent endpoint resolved automatically)
 
 # Machine-readable deployment state for polling loops
@@ -127,8 +127,10 @@ tg endpoints get dep_abc123 --json | jq -r '.status.state'
 
 `get` accepts an endpoint **or** deployment ID. Re-running it is a quick way to poll a
 deployment as it comes up. Passing an ID with no subcommand (`tg endpoints ep_abc123`)
-runs `get`. For deployment lists with `filter`/`order_by`, use the SDK/API — see
-[api-reference.md](api-reference.md).
+runs `get`. Endpoint get/list responses include at most the 10 newest deployments per
+endpoint; for a full deployment list or `filter`/`order_by`, use the SDK/API — see
+[api-reference.md](api-reference.md) (List, Paginate, Filter), including when
+`traffic_split` / `active_rollout_id` are omitted on cross-project and catalog reads.
 
 ## endpoints update
 

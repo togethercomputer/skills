@@ -390,6 +390,21 @@ client.endpoints.deployments.list(
 
 Invalid syntax or unknown fields return `400` with `invalid filter expression`.
 
+Endpoint get and list responses embed a lightweight summary of each deployment in the
+endpoint's `deployments` array. That array holds at most the **10 newest** deployments per
+endpoint (`created_at` descending). To list every deployment, call
+`client.endpoints.deployments.list` (or the matching REST list).
+
+Two endpoint fields appear only in some responses:
+
+- **`active_rollout_id` (`activeRolloutId`):** Same-project get, update, and list include this
+  while a rollout is in flight (including paused). Cross-project reads and organization or
+  public catalog lists omit it.
+- **`traffic_split` (`trafficSplit`):** A cross-project get omits this field. Cross-project and
+  organization lists include it for an endpoint in another project only when the caller's
+  credentials can read every deployment the split routes to; otherwise the list omits the
+  whole field instead of returning a partial split.
+
 ## Delete Resources
 
 Deletion is permanent, and a deployment must be stopped first. Order:
