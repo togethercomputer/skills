@@ -1,188 +1,57 @@
 # Jig CLI Reference
+
+Together CLI 3.6.0 surface for dedicated container inference.
+
 ## Contents
 
 - [Installation](#installation)
-- [Environment Variables](#environment-variables)
-- [Build Commands](#build-commands)
-- [Deployment Commands](#deployment-commands)
-- [Queue Commands](#queue-commands)
-- [Queue API](#queue-api)
-- [Secrets Commands](#secrets-commands)
-- [Volumes Commands](#volumes-commands)
+- [Build and deploy commands](#build-and-deploy-commands)
+- [Queue commands and API](#queue-commands-and-api)
+- [Secrets](#secrets)
+- [Volumes](#volumes)
 - [Configuration (pyproject.toml)](#configuration)
-- [Full Example](#full-example)
-- [Container Registry](#container-registry)
-- [Debug Mode](#debug-mode)
-
+- [Pricing](#pricing)
+- [Traffic split (ALPHA)](#traffic-split-alpha)
+- [Revisions](#revisions)
+- [Full example](#full-example)
 
 ## Installation
 
 ```shell
-uv pip install "together>=3"
-# or
-uv tool install "together[cli]>=3"
+uv tool install "together[cli]>=3.1.0"
+tg login
 ```
 
-Jig commands are under `together beta jig`.
-
-## Environment Variables
+Every command is a subcommand of `tg beta jig`. Use `--config <path>` for a non-default config
+(`--config` → `jig.toml` → `pyproject.toml`).
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `TOGETHER_API_KEY` | Required | Your Together API key |
+| `TOGETHER_API_KEY` | Required for CLI | Your Together API key |
 | `TOGETHER_DEBUG` | `""` | Enable debug logging (`"1"` or `"true"`) |
-| `WARMUP_ENV_NAME` | `TORCHINDUCTOR_CACHE_DIR` | Environment variable for cache location |
-| `WARMUP_DEST` | `torch_cache` | Cache directory path in container |
 
-All commands are subcommands of `together beta jig`. Use `--config <path>` to specify a custom config file (default: `pyproject.toml`).
+## Build and deploy commands
 
-## Build Commands
+| Command | Notes |
+|---------|-------|
+| `tg beta jig init` | Starter `pyproject.toml` |
+| `tg beta jig dockerfile` | Generate Dockerfile from config |
+| `tg beta jig build [--tag] [--warmup]` | Build locally. `--tag` defaults to `latest` |
+| `tg beta jig push [--tag]` | Push to `registry.together.xyz` |
+| `tg beta jig deploy [--tag] [--warmup] [--build-only] [--image] [--detach]` | Build, push, create/update. Pins by digest. `--image` skips build (pin with `@sha256:…`). `--detach` skips the ready wait |
+| `tg beta jig status` / `list` / `logs` / `endpoint` / `destroy` | Inspect, stream logs, print URL, delete |
 
-### jig init
+CLI ≥3.4.0: a new Git commit alone does not change the built image digest when the copied content
+is unchanged. `copy` cannot include `"."`. `auto_include_git` needs a clean tree. Images are
+linux/amd64 only.
 
-Create a starter `pyproject.toml` with sensible defaults.
-
-```shell
-together beta jig init
-```
-
-### jig dockerfile
-
-Generate a Dockerfile from your `pyproject.toml` configuration. Useful for debugging the build.
-
-```shell
-together beta jig dockerfile
-```
-
-### jig build
-
-Build the Docker image locally.
+## Queue commands and API
 
 ```shell
-together beta jig build [flags]
+tg beta jig submit --payload '{"prompt": "..."}' --watch   # priority always 1
+tg beta jig job-status --request-id <id>
+tg beta jig queue-status
 ```
-
-| Flag | Description |
-|------|-------------|
-| `--tag <tag>` | Image tag (default: content-hash) |
-| `--warmup` | Pre-generate compile caches after build (requires GPU) |
-
-### jig push
-
-Push the built image to Together's registry at `registry.together.xyz`.
-
-```shell
-together beta jig push [flags]
-```
-
-| Flag | Description |
-|------|-------------|
-| `--tag <tag>` | Image tag to push |
-
-## Deployment Commands
-
-### jig deploy
-
-Build, push, and create or update the deployment. Combines `build`, `push`, and deployment creation into one step.
-
-```shell
-together beta jig deploy [flags]
-```
-
-| Flag | Description |
-|------|-------------|
-| `--tag <tag>` | Image tag |
-| `--warmup` | Pre-generate compile caches (requires GPU) |
-| `--build-only` | Build and push only, skip deployment creation |
-| `--image <ref>` | Deploy an existing image, skip build and push |
-
-### jig status
-
-Show deployment status and configuration.
-
-```shell
-together beta jig status
-```
-
-### jig list
-
-List all deployments in your organization.
-
-```shell
-together beta jig list
-```
-
-### jig logs
-
-Retrieve deployment logs.
-
-```shell
-together beta jig logs [flags]
-```
-
-| Flag | Description |
-|------|-------------|
-| `--follow` | Stream logs in real-time |
-
-### jig endpoint
-
-Print the deployment's endpoint URL.
-
-```shell
-together beta jig endpoint
-```
-
-### jig destroy
-
-Delete the deployment.
-
-```shell
-together beta jig destroy
-```
-
-## Queue Commands
-
-### jig submit
-
-Submit a job to the deployment's queue.
-
-```shell
-together beta jig submit [flags]
-```
-
-| Flag | Description |
-|------|-------------|
-| `--prompt <text>` | Shorthand for `--payload '{"prompt": "..."}'` |
-| `--payload <json>` | Full JSON payload |
-| `--watch` | Wait for the job to complete and print the result |
-
-Example:
-
-```shell
-together beta jig submit --payload '{"prompt": "A cat playing piano"}' --watch
-```
-
-### jig job-status
-
-Get the status of a submitted job.
-
-```shell
-together beta jig job-status --request-id <id>
-```
-
-| Flag | Description |
-|------|-------------|
-| `--request-id <id>` | The job's request ID (required) |
-
-### jig queue-status
-
-Show queue backlog and worker status.
-
-```shell
-together beta jig queue-status
-```
-
-## Queue API
 
 ### Python (SDK 3.x)
 
@@ -190,337 +59,209 @@ together beta jig queue-status
 from together import Together
 client = Together()
 
-# Submit
 job = client.beta.jig.queue.submit(model="my-deployment", payload={"prompt": "Hello"}, priority=1)
-
-# Poll status
 status = client.beta.jig.queue.retrieve(request_id=job.request_id, model="my-deployment")
-```
-
-### TypeScript
-
-```typescript
-import Together from "together-ai";
-const client = new Together();
-
-// Submit
-const job = await client.beta.jig.queue.submit({ model: "my-deployment", payload: { prompt: "Hello" }, priority: 1 });
-
-// Poll status
-const status = await client.beta.jig.queue.retrieve({ request_id: job.requestId!, model: "my-deployment" });
+client.beta.jig.queue.cancel(model="my-deployment", request_id=job.request_id)  # pending only; else 409
+cleared = client.beta.jig.queue.clear(model="my-deployment")  # canceled_count
+metrics = client.beta.jig.queue.metrics(model="my-deployment")  # messages_waiting, messages_running, total_jobs
 ```
 
 ### cURL
 
-Submit a job:
-
 ```shell
 curl -X POST "https://api.together.ai/v1/queue/submit" \
-  -H "Authorization: Bearer $TOGETHER_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{"model": "my-deployment", "payload": {"prompt": "Hello world"}, "priority": 1}'
-```
+  -H "Authorization: Bearer $TOGETHER_API_KEY" -H "Content-Type: application/json" \
+  -d '{"model": "my-deployment", "payload": {"prompt": "Hello"}, "priority": 1}'
 
-Poll job status:
-
-```shell
 curl "https://api.together.ai/v1/queue/status?model=my-deployment&request_id=req_abc123" \
   -H "Authorization: Bearer $TOGETHER_API_KEY"
 ```
 
-Cancel a job:
+### Status fields
+
+| Field | Description |
+|-------|-------------|
+| `status` | `pending`, `running`, `done`, `failed`, `canceled` |
+| `outputs` | Model output when `done` |
+| `info` | Metadata. On `failed`, `info.error` holds the exception string |
+| `retries` | Claim-expiry retries only (max 3). Predict exceptions are not retried |
+
+## Secrets
+
+Secrets become env vars named as set; Together stores them as `<DEPLOYMENT>-<NAME>`.
 
 ```shell
-curl -X POST "https://api.together.ai/v1/queue/cancel" \
-  -H "Authorization: Bearer $TOGETHER_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{"model": "my-deployment", "request_id": "req_abc123"}'
+tg beta jig secrets set --name HF_TOKEN --value hf_xxxxx --ttl 14d   # TTL 1d–14d, default 14d
+tg beta jig secrets list
+tg beta jig secrets unset --name HF_TOKEN    # drop from .jig.json only
+tg beta jig secrets delete --name HF_TOKEN   # delete stored secret + .jig.json
 ```
 
-Queue metrics:
+## Volumes
 
 ```shell
-curl "https://api.together.ai/v1/queue/metrics?model=my-deployment" \
-  -H "Authorization: Bearer $TOGETHER_API_KEY"
+tg beta jig volumes create --name my-weights --source ./model_weights/
+# S3: --source s3://bucket/prefix --aws-oidc-role-arn <ARN> [--watch]
+tg beta jig volumes update --name my-weights --source ./model_weights/
+tg beta jig volumes describe|list|delete ...
 ```
 
-Health check:
+Statuses: `ready`, `pending`, `syncing`, `failed`. Deploy fails if a mounted version is not `ready`.
 
-```shell
-curl https://api.together.ai/v1/deployment-request/my-deployment/health \
-  -H "Authorization: Bearer $TOGETHER_API_KEY"
-```
+## Configuration
 
-### Queue Submit Request
+Lookup: `--config` → `jig.toml` → `pyproject.toml` with `[tool.jig]`. In non-`pyproject.toml`
+files, omit the `tool.jig.` prefix (`[deploy]`, `[deploy.autoscaling]`, …).
 
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `model` | string | Yes | Deployment name |
-| `payload` | object | Yes | Freeform model input (passed to predict()) |
-| `priority` | integer | No | Higher values process first (default: 0) |
-| `info` | object | No | Arbitrary metadata stored with the job |
+### Deployment name
 
-### Queue Status Response
+`[tool.jig] name`: 4–31 chars, `[a-z0-9-]`, starts and ends with a letter or digit. Fallback:
+`[project] name`, then folder name.
 
-| Field | Type | Description |
-|-------|------|-------------|
-| `request_id` | string | Job identifier |
-| `model` | string | Deployment name |
-| `status` | string | `pending`, `running`, `done`, `failed`, `canceled` |
-| `outputs` | object | Model output (when done) |
-| `info` | object | Job metadata (including emit_info updates) |
-| `priority` | integer | Job priority |
-| `retries` | integer | Retry count (fails after 3) |
-| `created_at` | datetime | Submission time |
-| `claimed_at` | datetime | Worker claim time |
-| `done_at` | datetime | Completion time |
+### `[tool.jig.image]`
 
-## Secrets Commands
+| Key | Default | Notes |
+|-----|---------|-------|
+| `python_version` | `"3.11"` | Base/runtime Python |
+| `system_packages` | `[]` | APT packages |
+| `environment` | `{}` | Build+runtime `ENV` |
+| `run` | `[]` | Build-time `RUN` lines |
+| `cmd` | `"python app.py"` | Container `CMD`. Add `--queue` for queue mode |
+| `copy` | `[]` | Files into `/app` (`"."` rejected) |
+| `auto_include_git` | `false` | Requires clean git tree |
+| `dockerfile_path` | `"Dockerfile"` | Own Dockerfile or managed marker |
 
-Secrets are encrypted environment variables injected at runtime.
+CUDA: base image is CPU-only. Install GPU torch via `run`, not a CPU wheel in dependencies.
 
-### jig secrets set
+### `[tool.jig.deploy]`
 
-```shell
-together beta jig secrets set --name <name> --value <value> [flags]
-```
+| Key | Default | Notes |
+|-----|---------|-------|
+| `gpu_type` | `"h100-80gb"` | `h100-80gb`, `h100-40gb-mig`, `h200-140gb`, `b200-192gb`, `none` |
+| `gpu_count` | `1` | Max 8; use `0` with `gpu_type = "none"` |
+| `cpu` | `1` | ≥0.1; ≤16 per GPU (32 on `b200-192gb`) |
+| `memory` | `8` | GiB; ≤256 per GPU |
+| `storage` | `100` | GiB ephemeral; ≤200 per GPU (API default 30) |
+| `min_replicas` / `max_replicas` | `1` / `1` | Set min < max and add autoscaling to scale |
+| `port` | `8000` | |
+| `health_check_path` | `"/health"` | Or `"/grpc.health.v1.Health"` |
+| `termination_grace_period_seconds` | `300` | |
+| `environment_variables` | `{}` | Cannot share names with secrets |
+| `command` | `[]` | Replaces ENTRYPOINT |
+| `image` | None | Existing image; skips build |
+| `placement_group` / `regions` | None | CLI ≥3.3.0 |
+| `autoscaling` | `{}` | See below; empty `{}` turns autoscaling off |
+| `volume_mounts` / `model_mounts` | `[]` | Nested under deploy (see below) |
 
-| Flag | Description |
-|------|-------------|
-| `--name <name>` | Secret name (required) |
-| `--value <value>` | Secret value (required) |
-| `--description <text>` | Human-readable description |
+CPU-only replicas get one-GPU resource caps. Org allowlists often include only `h100-80gb` / `none`.
 
-Example:
+### `[tool.jig.deploy.autoscaling]`
 
-```shell
-together beta jig secrets set --name HF_TOKEN --value hf_xxxxx --description "Hugging Face token"
-```
+| Key | Notes |
+|-----|-------|
+| `metric` | `QueueBacklogPerWorker`, `HTTPTotalRequests`, `HTTPAvgRequestDuration`, `CustomMetric` |
+| `target` | Defaults: 1.01 / 100 / 500 ms / 500 |
+| `time_interval_minutes` | Default `10` (HTTP metrics) |
+| `custom_metric_name` | Required for `CustomMetric` |
+| `model` | Jig always sets to the deployment name for queue metric |
 
-### jig secrets list
+Scale-down only after the metric calls for fewer replicas for **five minutes**. Scale-to-zero:
+`QueueBacklogPerWorker` wakes on a pending job; HTTP/`CustomMetric` do not (endpoint returns 503).
 
-List all secrets for the deployment.
+Deprecated: `[tool.jig.autoscaling]` (use nested deploy table).
 
-```shell
-together beta jig secrets list
-```
-
-### jig secrets unset
-
-Remove a secret.
-
-```shell
-together beta jig secrets unset <name>
-```
-
-## Volumes Commands
-
-Volumes mount read-only data (such as model weights) into your container without baking them into the image.
-
-### jig volumes create
-
-Create a volume and upload files.
-
-```shell
-together beta jig volumes create --name <name> --source <path>
-```
-
-| Flag | Description |
-|------|-------------|
-| `--name <name>` | Volume name (required) |
-| `--source <path>` | Local directory to upload (required) |
-
-Example:
-
-```shell
-together beta jig volumes create --name my-weights --source ./model_weights/
-```
-
-### jig volumes update
-
-Update a volume with new files.
-
-```shell
-together beta jig volumes update --name <name> --source <path>
-```
-
-### jig volumes describe
-
-Show volume details and contents.
-
-```shell
-together beta jig volumes describe --name <name>
-```
-
-### jig volumes list
-
-List all volumes.
-
-```shell
-together beta jig volumes list
-```
-
-### jig volumes delete
-
-Delete a volume.
-
-```shell
-together beta jig volumes delete --name <name>
-```
-
-Mount a volume by adding to your `pyproject.toml`:
+### Mounts
 
 ```toml
-[[tool.jig.volume_mounts]]
+[[tool.jig.deploy.volume_mounts]]
 name = "my-weights"
 mount_path = "/models"
+version = 0   # Jig default 0, not latest; at most one volume, read-only
+
+[[tool.jig.deploy.model_mounts]]
+model = "ml_…@rv_…"   # revision optional → latest validated
+mount_path = "/models"
+# At most one; cannot combine with volume_mounts
 ```
 
-## Configuration (pyproject.toml)
+Deprecated: top-level `[[tool.jig.volume_mounts]]` / `[[tool.jig.model_mounts]]`.
 
-Jig reads configuration from your `pyproject.toml` file or a standalone `jig.toml` file. You can also specify a custom config file explicitly:
+Ignored legacy keys: `[tool.jig] dockerfile` → `dockerfile_path`; `model_name` / `[deploy] name` →
+`[tool.jig] name`.
 
-```shell
-together beta jig deploy --config staging_jig.toml
-```
+## Pricing
 
-This is useful for managing multiple environments (e.g., `staging_jig.toml`, `production_jig.toml`).
+On-demand per GPU-hour: `h100-80gb` / `h100-40gb-mig` $5.49; `h200-140gb` $5.99; `b200-192gb`
+$9.29. Multi-GPU replicas bill each GPU. Billing starts when a replica is ready (cold start free)
+and continues through shutdown grace. Scale-to-zero accrues no GPU-hours. Volumes and registry
+images free up to 1 TB each.
 
-### `[tool.jig.image]` -- Build Settings
+## Traffic split (ALPHA)
 
-| Key | Type | Default | Description |
-|-----|------|---------|-------------|
-| `python_version` | string | `"3.11"` | Python version for the container base image |
-| `system_packages` | string[] | `[]` | APT packages to install (e.g., `ffmpeg`, `git`, `libgl1`) |
-| `environment` | object | `{}` | Build-time + runtime env vars (set as `ENV` directives) |
-| `run` | string[] | `[]` | Extra shell commands during build (each becomes a `RUN` instruction). See [CUDA PyTorch note](#cuda-pytorch) |
-| `cmd` | string | `"python app.py"` | Container startup command (Docker `CMD`). Include `--queue` for Sprocket |
-| `copy` | string[] | `[]` | Files and directories to include in container |
-| `auto_include_git` | bool | `false` | Auto-include git-tracked files (requires clean repo) |
-
-### CUDA PyTorch
-
-The Jig base image (`python:3.11-slim`) does not include CUDA. A plain `torch>=2.0` dependency
-installs CPU-only PyTorch, so `torch.cuda.is_available()` will be `False` even on GPU nodes.
-
-For GPU workloads, install the CUDA-enabled PyTorch wheel via `run`:
-
-```toml
-[tool.jig.image]
-run = ["pip install torch --index-url https://download.pytorch.org/whl/cu121"]
-```
-
-Do **not** list `torch` in `[project] dependencies` when using this approach -- the `run`
-install handles it. Other packages that depend on torch (e.g. `openai-whisper`) will use the
-already-installed CUDA build.
-
-Workers should also auto-detect the device to ease local testing:
+Needs the alpha request-routing endpoint (contact sales). SDK ≥3.4.0:
 
 ```python
-device = "cuda" if torch.cuda.is_available() else "cpu"
-model = load_model(device=device)
+client.beta.jig.update("chat-v2", model_name="chat", traffic_weight=0)
+client.beta.jig.update("chat", traffic_weight=90)
+client.beta.jig.update("chat-v2", traffic_weight=10)
 ```
 
-### `[tool.jig.deploy]` -- Runtime Settings
+`traffic_weight` is an integer 0–10000 (default 100); shares are relative. Set `model_name` and
+weight together or a weight-100 join starts serving immediately. `jig deploy` does not send either
+field. Pin a deployment with the `together-deployment` request header. All-zero weights → unpinned
+requests get 503.
 
-| Key | Type | Default | Description |
-|-----|------|---------|-------------|
-| `description` | string | `""` | Human-readable description |
-| `gpu_type` | string | `"h100-80gb"` | `"h100-80gb"` or `"none"` (CPU-only) |
-| `gpu_count` | int | `1` | GPUs per replica |
-| `cpu` | float | `1.0` | CPU cores per replica (supports fractional, e.g. `0.1`) |
-| `memory` | float | `8.0` | Memory in GB (supports fractional, e.g. `0.5`) |
-| `storage` | int | `100` | Ephemeral disk in GB |
-| `min_replicas` | int | `1` | Min replicas (0 for scale-to-zero) |
-| `max_replicas` | int | `1` | Max replicas |
-| `port` | int | `8000` | Container listen port |
-| `health_check_path` | string | `"/health"` | Health endpoint (must return 200 when ready) |
-| `termination_grace_period_seconds` | int | `300` | Shutdown timeout for in-flight jobs |
-| `command` | string[] | `null` | Override startup command at deploy time (e.g., `["python", "app.py", "--queue"]`) |
+## Revisions
 
-### `[tool.jig.deploy.environment_variables]`
+SDK (Jig has no revision CLI): `list_revisions`, `retrieve_revision`, `rollback(id,
+revision_identifier=…)`. Platform keeps latest 300 revision events and full config of latest 50.
+Next `jig deploy` overwrites a rolled-back config unless the file matches.
 
-Runtime environment variables injected into your container. For sensitive values, use secrets instead.
-
-```toml
-[tool.jig.deploy.environment_variables]
-MODEL_PATH = "/models/weights"
-TORCH_COMPILE = "1"
-LOG_LEVEL = "INFO"
-```
-
-### `[tool.jig.autoscaling]`
-
-> **Not yet supported.** The autoscaling config below is planned but the API currently rejects
-> it with `unknown autoscaling metric`. Do not include `[tool.jig.autoscaling]` in your
-> `pyproject.toml` until this feature is live. Use `min_replicas` / `max_replicas` under
-> `[tool.jig.deploy]` for basic scaling control in the meantime.
-
-```toml
-# NOT YET SUPPORTED -- will cause deployment failure
-[tool.jig.autoscaling]
-profile = "QueueBacklogPerWorker"
-targetValue = "1.05"
-```
-
-### `[[tool.jig.volume_mounts]]`
-
-```toml
-[[tool.jig.volume_mounts]]
-name = "my-weights"
-mount_path = "/models"
-```
-
-## Full Example
+## Full example
 
 ```toml
 [project]
 name = "video-generator"
 version = "0.1.0"
 requires-python = ">=3.11"
-dependencies = ["diffusers", "sprocket"]
+dependencies = ["diffusers", "sprocket>=0.1.8", "torch"]
+
+[[tool.uv.index]]
+name = "together-pypi"
+url = "https://pypi.together.ai/"
+
+[tool.uv.sources]
+sprocket = { index = "together-pypi" }
+
+[tool.jig]
+name = "video-generator"
 
 [tool.jig.image]
 python_version = "3.11"
-system_packages = ["git", "ffmpeg", "libgl1"]
-environment = { TORCH_CUDA_ARCH_LIST = "8.0 9.0" }
-run = [
-    "pip install torch --index-url https://download.pytorch.org/whl/cu121",
-    "pip install flash-attn --no-build-isolation",
-]
+system_packages = ["ffmpeg", "libgl1"]
 cmd = "python app.py --queue"
-copy = ["app.py", "models/"]
+copy = ["app.py"]
 
 [tool.jig.deploy]
-description = "Video generation model"
 gpu_type = "h100-80gb"
-gpu_count = 2
+gpu_count = 1
 cpu = 8
 memory = 64
+storage = 200
 min_replicas = 1
-max_replicas = 20
+max_replicas = 10
 port = 8000
 health_check_path = "/health"
 
 [tool.jig.deploy.environment_variables]
-MODEL_PATH = "/models/weights"
-TORCH_COMPILE = "1"
+MODEL_PATH = "/models"
 
-[[tool.jig.volume_mounts]]
-name = "my-weights"
+[[tool.jig.deploy.volume_mounts]]
+name = "video-weights"
 mount_path = "/models"
-```
+version = 2
 
-## Container Registry
-
-- **Host:** `registry.together.xyz`
-- Private to your organization
-- Images referenced by digest for reproducibility
-- Authentication handled automatically by Jig CLI
-
-## Debug Mode
-
-```shell
-export TOGETHER_DEBUG=1
-together beta jig deploy
+[tool.jig.deploy.autoscaling]
+metric = "QueueBacklogPerWorker"
+target = 1.01
 ```

@@ -19,6 +19,14 @@ const client = new Together();
 
 const DEPLOYMENT = process.env.TOGETHER_DEPLOYMENT_NAME ?? "hello-world";
 
+function readError(status: any): string | undefined {
+  const info = status.info;
+  if (info && typeof info === "object" && "error" in info) {
+    return info.error;
+  }
+  return undefined;
+}
+
 async function submitAndPoll(
   payload: Record<string, any>,
   priority: number = 1
@@ -40,18 +48,15 @@ async function submitAndPoll(
       model: DEPLOYMENT,
     });
 
-    let line = `  Status: ${status.status}`;
-    if (status.info?.progress !== undefined) {
-      line += ` | Progress: ${(status.info.progress * 100).toFixed(0)}%`;
-    }
-    console.log(line);
+    console.log(`  Status: ${status.status}`);
 
     if (status.status === "done") {
       console.log("  Outputs:", JSON.stringify(status.outputs));
       return { status: "done", outputs: status.outputs };
     } else if (status.status === "failed") {
-      console.log("  Error:", status.error);
-      return { status: "failed", error: status.error };
+      const error = readError(status);
+      console.log("  Error:", error ?? "unknown");
+      return { status: "failed", error };
     } else if (status.status === "canceled") {
       console.log("  Job was canceled");
       return { status: "canceled" };
@@ -88,6 +93,8 @@ async function checkStatus(requestId: string): Promise<any> {
   console.log(`Job ${requestId}: ${status.status}`);
   if (status.status === "done") {
     console.log("  Outputs:", JSON.stringify(status.outputs));
+  } else if (status.status === "failed") {
+    console.log("  Error:", readError(status) ?? "unknown");
   }
   return { status: status.status, outputs: status.outputs };
 }
