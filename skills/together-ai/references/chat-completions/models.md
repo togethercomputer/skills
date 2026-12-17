@@ -72,6 +72,30 @@ left the serverless list and is gone from this table. `MiniMaxAI/MiniMax-M3.1-Fl
 `moonshotai/Kimi-K3.1-Pro`, and `thinkingmachines/Inkling-2-Small` also answered image requests.
 `Qwen/Qwen4-Max` only streams and was not tested.
 
+## Geo-specific inference (US)
+
+Keep inference processing in the United States by sending requests to `us-api.together.ai` (same
+API key and model IDs; 1.25× standard rates). `api.together.ai` does not guarantee US processing.
+Together SDKs use `https://us-api.together.ai` (no trailing `/v1`; the SDKs add `/v1` per
+request). OpenAI-compatible clients and direct HTTP use `https://us-api.together.ai/v1`. Snapshot
+from [geo-specific inference](https://docs.together.ai/docs/serverless/geo-specific-inference)
+(mintlify-docs#2142); verify against the live page before relying on a model.
+
+| API model ID |
+|--------------|
+| `moonshotai/Kimi-K3` |
+| `moonshotai/Kimi-K3.1-Pro` |
+| `zai-org/GLM-5.3` |
+| `zai-org/GLM-5.3-Flash` |
+| `deepseek-ai/DeepSeek-V4.1-Flash` |
+| `deepseek-ai/DeepSeek-V4.1-Flash-1017` |
+| `deepseek-ai/DeepSeek-V4.1-Flash-1214` |
+| `MiniMaxAI/MiniMax-M3.1-Flash` |
+
+US-only prices (USD per 1M tokens, input / cached input / output), including DeepSeek V4.1 Flash
+1214 at 0.30 / 0.006 / 1.20: [serverless models](https://docs.together.ai/docs/serverless/models)
+(US-only inference section).
+
 ## Moderation Models
 
 No moderation model is served serverless, and none is listed in the dedicated deployment catalog

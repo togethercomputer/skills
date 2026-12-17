@@ -343,13 +343,16 @@ Multimodal content (vision models):
 ## OpenAI Compatibility
 
 Migrate from the OpenAI SDK by changing the base URL and API key while keeping the chat/completions
-shape the same:
+shape the same. Default host is `https://api.together.ai/v1`. For US geo-specific inference
+processing, use `https://us-api.together.ai/v1` (OpenAI-compatible clients and HTTP keep `/v1`;
+the Together SDK omits it — see `domains/chat-completions.md`). Rates are 1.25×; only listed US
+models are available on that endpoint.
 
 ```python
 from openai import OpenAI
 
 client = OpenAI(
-    base_url="https://api.together.xyz/v1",
+    base_url="https://api.together.ai/v1",
     api_key="YOUR_TOGETHER_API_KEY",
 )
 response = client.chat.completions.create(
