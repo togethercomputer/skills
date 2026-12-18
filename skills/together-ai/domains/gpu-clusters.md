@@ -28,6 +28,13 @@ gang scheduling on a running cluster is `domains/kueue.md` or `domains/volcano.m
 - Treat storage lifecycle separately from cluster lifecycle; volumes can outlive clusters.
 - When creating a cluster with new shared storage, prefer inline `shared_volume` over creating a volume separately and attaching via `volume_id`. Separately created volumes may land in a different datacenter partition than the cluster, causing a "does not exist in the datacenter" error even when the volume shows as available.
 - GPU stock-outs (409 "Out of stock") are common. Always call `list_regions()` first and be prepared to try multiple regions.
+- **Capacity questions go to the capacity check**, not `list_regions()`, which lists supported
+  SKUs, not free ones. "Any B200s open?", "does 64x H100 fit next week?", "tell me when B300s
+  free up", and a pre-create or resize check all run
+  [scripts/gpu-clusters/check_capacity.py](scripts/gpu-clusters/check_capacity.py) (`sweep` or
+  `watch`; read-only; needs a project API key). Pass `--storage-gib`: a GPU-only fit can still
+  lack room for the required shared volume. Report on-demand, reserved-pool, and preemptible GPUs
+  separately, with the check timestamp; a reading is not a reservation.
 - The regions response reports supported configurations, not prices or
   guaranteed stock. Never infer the cheapest GPU from response order or
   hardware generation; open the [GPU Cluster pricing table](https://www.together.ai/pricing#gpu-clusters)
@@ -44,13 +51,16 @@ gang scheduling on a running cluster is `domains/kueue.md` or `domains/volcano.m
 
 ## Open next
 
-For read-only questions (regions, GPU types, prices, a command to run later), the 113-line
-`pricing-and-discovery.md` is all you need. Open the others only for the detail in their row, and
-read just that section; long ones start with `## Contents`.
+For read-only questions (regions, GPU types, prices, a command to run later), the 116-line
+`pricing-and-discovery.md` is all you need; for whether a cluster size fits, it is `capacity.md`
+and its script. Open the others only for the detail in their row, and read just that section; long
+ones start with `## Contents`.
 
 | File | Lines | Contains | Open when |
 |---|---|---|---|
-| [references/gpu-clusters/pricing-and-discovery.md](references/gpu-clusters/pricing-and-discovery.md) | 113 | pricing, billing, and stock surfaces, read-only inventory commands, picking the cheapest live option, one-hour on-demand plan with its shared volume | pricing, availability, or a plan without provisioning |
+| [references/gpu-clusters/pricing-and-discovery.md](references/gpu-clusters/pricing-and-discovery.md) | 116 | pricing, billing, and stock surfaces, read-only inventory commands, picking the cheapest live option, one-hour on-demand plan with its shared volume | pricing, supported regions and SKUs, or a plan without provisioning |
+| [references/gpu-clusters/capacity.md](references/gpu-clusters/capacity.md) | 150 | capacity-check endpoint and response fields, on-demand vs pool vs preemptible, name normalization, every `check_capacity.py` command, fit rules, long-horizon polling, report format | whether GPUs are free or a size fits, now or in a window |
+| [scripts/gpu-clusters/check_capacity.py](scripts/gpu-clusters/check_capacity.py) | 419 | stdlib-only CLI: `regions`, `sweep` (per-SKU x region matrix as table, JSON, or CSV), `watch` (poll until it fits) | running a capacity check |
 | [scripts/gpu-clusters/manage_cluster.py](scripts/gpu-clusters/manage_cluster.py) (.ts) | 330 | create (requires `--shared-volume-name` with `--shared-volume-size-tib`, or `--volume-id`; takes the driver from the region's list unless you pass `--nvidia-version-id` or `--driver-version`), poll, scale, delete | provisioning or changing a cluster |
 | [scripts/gpu-clusters/manage_storage.py](scripts/gpu-clusters/manage_storage.py) | 129 | create, list, resize, delete shared volumes | managing storage on its own |
 | [references/gpu-clusters/cli.md](references/gpu-clusters/cli.md) | 343 | `tg` cluster and storage commands, create flags (`--nvidia-version-id`, `--os`, shared-volume flags), global flags, instance types, driver versions | a CLI flag or driver version |

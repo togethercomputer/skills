@@ -204,6 +204,23 @@
     "near_miss": true
   },
   {
+    "query": "any B200s open on Together right now? we'd want 32 for a training run",
+    "expected_domain": "domains/gpu-clusters.md"
+  },
+  {
+    "query": "Can we get 64 H100s with 10 TiB of shared storage on Together starting Jan 5 for two weeks? Check which regions it would fit in.",
+    "expected_domain": "domains/gpu-clusters.md"
+  },
+  {
+    "query": "Keep checking Together GPU cluster capacity and tell me as soon as 72 GB200s free up in any region.",
+    "expected_domain": "domains/gpu-clusters.md"
+  },
+  {
+    "query": "Before I resize my Together cluster from 8 to 16 GPUs, check whether the extra H100s are actually available in us-central-8.",
+    "expected_domain": "domains/gpu-clusters.md",
+    "near_miss": true
+  },
+  {
     "query": "Serve a stock Llama model on reserved GPUs with autoscaling, no custom Docker image.",
     "expected_domain": "domains/dedicated-model-inference.md",
     "near_miss": true
