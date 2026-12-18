@@ -9,6 +9,7 @@
 - [Update / Scale Cluster](#update-scale-cluster)
 - [Delete Cluster](#delete-cluster)
 - [List Regions](#list-regions)
+- [Check Capacity](#check-capacity)
 - [Create Shared Volume](#create-shared-volume)
 - [List Shared Volumes](#list-shared-volumes)
 - [Get Shared Volume](#get-shared-volume)
@@ -33,6 +34,7 @@ Base URL: `https://api.together.xyz/v1`
 | `PUT /compute/clusters/{id}` | Update cluster | Scale or change cluster type |
 | `DELETE /compute/clusters/{id}` | Delete cluster | Remove a cluster |
 | `GET /compute/regions` | List regions | Available regions, GPUs, drivers |
+| `GET /compute/clusters/capacity/check` | Check capacity | Whether a cluster of a given size fits |
 
 ## Storage Endpoints
 
@@ -260,6 +262,45 @@ curl -X GET \
 ```shell
 together clusters list-regions
 ```
+
+## Check Capacity
+
+`GET /compute/clusters/capacity/check` reports whether a cluster of a given size fits before you
+create or resize it. `project_id` is required. The SDKs have no method for it yet, so use the
+client's generic GET helper. There is no CLI command.
+
+```python
+identity = client.whoami()
+capacity = client.get(
+    "/v1/compute/clusters/capacity/check",
+    cast_to=object,
+    options={
+        "params": {
+            "project_id": identity.project.id,
+            "region": "us-central-8",
+            "instance_type": "H100_SXM",
+            "num_gpus": 8,
+        }
+    },
+)
+print(capacity)
+```
+
+```typescript
+const identity = await client.whoami();
+const capacity = await client.get("/v1/compute/clusters/capacity/check", {
+  query: {
+    project_id: identity.project.id,
+    region: "us-central-8",
+    instance_type: "H100_SXM",
+    num_gpus: 8,
+  },
+});
+console.log(capacity);
+```
+
+Every query parameter, every response field, and a script that sweeps all regions and GPU types
+are in `references/gpu-clusters/capacity-check.md`.
 
 ## Create Shared Volume
 

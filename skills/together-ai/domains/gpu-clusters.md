@@ -19,7 +19,8 @@ gang scheduling on a running cluster is `domains/kueue.md` or `domains/volcano.m
 1. Decide whether the workload really needs cluster-level control.
 2. Choose on-demand vs reserved billing based on run duration and baseline utilization.
 3. Choose Kubernetes vs Slurm based on orchestration requirements and team tooling.
-4. Select region, GPU type, driver version, and shared storage plan.
+4. Select region, GPU type, driver version, and shared storage plan. Check that the cluster fits
+   there first with `GET /v1/compute/clusters/capacity/check` (`scripts/gpu-clusters/check_capacity.py`).
 5. Provision first, then layer in access credentials, workload deployment, scaling, and health checks.
 
 ## Rules
@@ -28,6 +29,7 @@ gang scheduling on a running cluster is `domains/kueue.md` or `domains/volcano.m
 - Treat storage lifecycle separately from cluster lifecycle; volumes can outlive clusters.
 - When creating a cluster with new shared storage, prefer inline `shared_volume` over creating a volume separately and attaching via `volume_id`. Separately created volumes may land in a different datacenter partition than the cluster, causing a "does not exist in the datacenter" error even when the volume shows as available.
 - GPU stock-outs (409 "Out of stock") are common. Always call `list_regions()` first and be prepared to try multiple regions.
+- For "where is there capacity", "does N GPUs fit", or "tell me when it frees up", run the capacity check and do not answer from the regions list. Report on-demand, reserved-pool, and preemptible capacity separately, with the check time. A fit is a point-in-time reading, not a reservation.
 - The regions response reports supported configurations, not prices or
   guaranteed stock. Never infer the cheapest GPU from response order or
   hardware generation; open the [GPU Cluster pricing table](https://www.together.ai/pricing#gpu-clusters)
@@ -44,17 +46,20 @@ gang scheduling on a running cluster is `domains/kueue.md` or `domains/volcano.m
 
 ## Open next
 
-For read-only questions (regions, GPU types, prices, a command to run later), the 113-line
-`pricing-and-discovery.md` is all you need. Open the others only for the detail in their row, and
-read just that section; long ones start with `## Contents`.
+For read-only questions about regions, GPU types, prices, or a command to run later, the 115-line
+`pricing-and-discovery.md` is all you need. For live capacity, open `capacity-check.md`. Open the
+others only for the detail in their row, and read just that section; long ones start with
+`## Contents`.
 
 | File | Lines | Contains | Open when |
 |---|---|---|---|
-| [references/gpu-clusters/pricing-and-discovery.md](references/gpu-clusters/pricing-and-discovery.md) | 113 | pricing, billing, and stock surfaces, read-only inventory commands, picking the cheapest live option, one-hour on-demand plan with its shared volume | pricing, availability, or a plan without provisioning |
+| [references/gpu-clusters/pricing-and-discovery.md](references/gpu-clusters/pricing-and-discovery.md) | 115 | pricing, billing, and stock surfaces, read-only inventory commands, picking the cheapest live option, one-hour on-demand plan with its shared volume | pricing, supported regions and types, or a plan without provisioning |
+| [references/gpu-clusters/capacity-check.md](references/gpu-clusters/capacity-check.md) | 178 | capacity check endpoint parameters and response fields, `check_capacity.py` commands and flags, what counts as a fit, polling over hours or days, report format | where GPUs are free, whether N GPUs fit, a capacity matrix, or waiting for capacity |
+| [scripts/gpu-clusters/check_capacity.py](scripts/gpu-clusters/check_capacity.py) | 401 | read-only `regions`, `sweep` (capacity per region and GPU type, table, JSON, or CSV), and `watch` (poll until a target fits), standard library only | running a capacity check or poll |
 | [scripts/gpu-clusters/manage_cluster.py](scripts/gpu-clusters/manage_cluster.py) (.ts) | 330 | create (requires `--shared-volume-name` with `--shared-volume-size-tib`, or `--volume-id`; takes the driver from the region's list unless you pass `--nvidia-version-id` or `--driver-version`), poll, scale, delete | provisioning or changing a cluster |
 | [scripts/gpu-clusters/manage_storage.py](scripts/gpu-clusters/manage_storage.py) | 129 | create, list, resize, delete shared volumes | managing storage on its own |
 | [references/gpu-clusters/cli.md](references/gpu-clusters/cli.md) | 343 | `tg` cluster and storage commands, create flags (`--nvidia-version-id`, `--os`, shared-volume flags), global flags, instance types, driver versions | a CLI flag or driver version |
-| [references/gpu-clusters/api-reference.md](references/gpu-clusters/api-reference.md) | 477 | cluster and storage endpoints, request fields, regions, instance types | an API field the script does not set |
+| [references/gpu-clusters/api-reference.md](references/gpu-clusters/api-reference.md) | 518 | cluster and storage endpoints, request fields, regions, a single capacity check call, instance types | an API field the script does not set |
 | [references/gpu-clusters/cluster-management.md](references/gpu-clusters/cluster-management.md) | 571 | architecture, access, Slurm config, GPU containers, scaling, storage, health checks, users, billing, troubleshooting, Terraform | operating or debugging a running cluster |
 
 ## Docs
@@ -62,6 +67,7 @@ read just that section; long ones start with `## Contents`.
 - [GPU Clusters Overview](https://docs.together.ai/docs/gpu-clusters-overview)
 - [GPU Clusters Quickstart](https://docs.together.ai/docs/gpu-clusters-quickstart)
 - [Clusters API](https://docs.together.ai/reference/clusters-create)
+- [Check GPU cluster capacity](https://docs.together.ai/reference/clusters-check-capacity)
 - [GPU Cluster Pricing](https://www.together.ai/pricing#gpu-clusters) (rates)
 - [GPU Clusters Billing](https://docs.together.ai/docs/gpu-clusters-billing) (billing rules)
 - [Slurm Startup Scripts](https://docs.together.ai/docs/slurm-startup-scripts)

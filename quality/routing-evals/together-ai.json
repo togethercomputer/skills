@@ -88,6 +88,18 @@
     "expected_domain": "domains/gpu-clusters.md"
   },
   {
+    "query": "Any B200s open on Together right now? Show me which regions have room.",
+    "expected_domain": "domains/gpu-clusters.md"
+  },
+  {
+    "query": "Can we get 64 H100s on Together AI for two weeks starting January 5? Check every region.",
+    "expected_domain": "domains/gpu-clusters.md"
+  },
+  {
+    "query": "Keep checking Together AI GPU capacity and tell me when a 32-GPU B200 cluster fits anywhere.",
+    "expected_domain": "domains/gpu-clusters.md"
+  },
+  {
     "query": "Generate a FLUX.2 product hero image on Together AI and save it locally as PNG.",
     "expected_domain": "domains/images.md"
   },
