@@ -20,6 +20,12 @@ tokens. Serving the result is `domains/dedicated-model-inference.md`.
 
 - Use the method-specific script; each method has its own data format and parameters.
 - Parameterize dataset paths, model IDs, and suffixes instead of hardcoding a demo dataset.
+- LoRA fine-tunes serve on dedicated model inference, not serverless. To put several adapters on
+  one multi-LoRA deployment, pass each job's `adapter_object_id` to
+  `tg endpoints deploy ... --attach-adapter` only when the base model and job meet the
+  requirements in [deployment.md](references/fine-tuning/deployment.md) (today
+  `Qwen/Qwen3.5-9B` and `Qwen/Qwen3.8-27B`, rank ≤ 64, `all-linear`, no vision, job on or after
+  2026-11-26 UTC). Otherwise deploy the merged `model_object_id` on its own deployment.
 
 ## Open next
 
@@ -32,12 +38,13 @@ tokens. Serving the result is `domains/dedicated-model-inference.md`.
 | [scripts/fine-tuning/vlm_finetune.py](scripts/fine-tuning/vlm_finetune.py) | 312 | image-text data and VLM job | vision-language tuning |
 | [references/fine-tuning/data-formats.md](references/fine-tuning/data-formats.md) | 368 | every dataset format (conversational, instruction, DPO, reasoning, tools, VLM), loss masking, sample weights, validation | preparing or debugging a dataset |
 | [references/fine-tuning/supported-models.md](references/fine-tuning/supported-models.md) | 185 | models per method, recommended starting models, BYOM | choosing a base model |
-| [references/fine-tuning/deployment.md](references/fine-tuning/deployment.md) | 318 | deploying on dedicated model inference (CLI and SDK) or downloading weights, training parameters, monitoring, continued fine-tuning, pricing | tuning hyperparameters or deploying the result |
+| [references/fine-tuning/deployment.md](references/fine-tuning/deployment.md) | 359 | deploying on dedicated model inference (CLI and SDK), multi-LoRA attach for fine-tuning adapters, downloading weights, training parameters, monitoring, continued fine-tuning, pricing | tuning hyperparameters, multi-LoRA attach, or deploying the result |
 
 ## Docs
 
 - [Fine-tuning Quickstart](https://docs.together.ai/docs/fine-tuning/quickstart)
 - [Data Preparation](https://docs.together.ai/docs/fine-tuning/data-preparation)
+- [LoRA vs Full](https://docs.together.ai/docs/fine-tuning/lora-vs-full)
 - [Fine-tuning Models](https://docs.together.ai/docs/fine-tuning/supported-models)
 - [Deploying a Fine-Tuned Model](https://docs.together.ai/docs/fine-tuning/deployment)
 - [Fine-tuning API](https://docs.together.ai/reference/post-fine-tunes)

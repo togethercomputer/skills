@@ -92,7 +92,7 @@ name/ID (adds a deployment to it).
 | `--max-concurrent-requests-per-replica` | platform default | Maximum in-flight inference requests per replica. `0` means unlimited when the config limit is 1 or less. |
 | `--traffic-weight` | — | Capacity weight for this deployment in the endpoint's traffic split, set at deploy time. Other deployments keep their weights. `0` deploys it with no live traffic. |
 | `--merge` | off | LoRA adapter models only. Creates a new deployment that serves the adapter merged into its base model. An adapter needs this or `--attach-adapter`. |
-| `--attach-adapter` | off | LoRA adapter models only. Attaches the adapter to a base-model deployment whose config has adapter mode dynamic or fixed, creating that deployment when none exists. An adapter needs this or `--merge`. |
+| `--attach-adapter` | off | LoRA adapter models only (uploaded adapters, fine-tuning `adapter_object_id`, or post-training adapters on multi-LoRA-capable bases). Attaches the adapter to a base-model deployment whose config has adapter mode dynamic or fixed, creating that deployment when none exists. An adapter needs this or `--merge`. |
 
 Without `--inactive-timeout`, a deployment runs and bills until you stop it. 30 minutes is the
 shortest idle timeout, and a value from 1 to 29 is rejected with HTTP 400. When a task asks for

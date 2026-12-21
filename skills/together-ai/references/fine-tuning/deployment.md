@@ -2,6 +2,7 @@
 ## Contents
 
 - [Deployment Options](#deployment-options)
+- [Serve several adapters on one deployment](#serve-several-adapters-on-one-deployment)
 - [Training Parameters](#training-parameters)
 - [Job Monitoring](#job-monitoring)
 - [Continued Fine-tuning](#continued-fine-tuning)
@@ -131,6 +132,47 @@ client.endpoints.delete(endpoint.id, project_id=project_id)
   `-Reference` base models often can't be deployed.
 - A 404 on inference means the wrong host or `model`: OpenAI-compatible clients and curl use
   `https://api-inference.together.ai/v1`, and `model` is the endpoint string, not the `ml_...` ID.
+
+### Serve several adapters on one deployment
+
+To compare several LoRA fine-tunes of the same base model, attach each job's adapter to one
+multi-LoRA deployment instead of deploying each merged model alone. Each request names the
+adapter. Details for detach, stop, and shared troubleshooting live on the
+[multi-LoRA deployment](https://docs.together.ai/docs/post-training/multi-lora-deployment) page;
+fine-tuning-specific attach steps are below and in
+[Deploying a Fine-Tuned Model](https://docs.together.ai/docs/fine-tuning/deployment#serve-several-adapters-on-one-deployment).
+
+Supported fine-tuning base models (serving base / hardware / max LoRA rank):
+
+| Base model | Serving base model | Hardware | Max `lora_r` |
+|---|---|---|---|
+| `Qwen/Qwen3.5-9B` | `Qwen/Qwen3.5-9B-BF16` | 4x H100 | 64 |
+| `Qwen/Qwen3.8-27B` | `Qwen/Qwen3.8-27B-FP8` | 4x H100 | 64 |
+
+Each job must also meet all of these:
+
+- `lora_r` at or below the table maximum (CLI/SDK versions before 2.36.0 can default above it)
+- `lora_trainable_modules` left at the default `all-linear`
+- `train_vision` off (text only)
+- Job created on or after 2026-11-26 UTC
+
+Pass the job's `adapter_object_id` (not `model_object_id`, which is the merged model) to
+`tg endpoints deploy` with `--attach-adapter`. The console attaches only post-training adapters,
+so use the CLI. The first `deploy` also creates the endpoint and base-model deployment; run it
+again for each additional adapter:
+
+```shell
+tg fine-tuning retrieve ft-abc123                # copy adapter_object_id (ml_...)
+tg endpoints deploy ml_adapter123 \
+  --endpoint my-adapters \
+  --attach-adapter
+```
+
+Once ready, call inference on `https://api-inference.together.ai` with
+`model` set to `your-project-slug/my-adapters:<ADAPTER_OBJECT_ID>` (or the bare endpoint string for
+the base model). If `deploy` errors with `--attach-adapter only applies to LoRA adapter models`,
+you passed the merged `model_object_id`. If an adapter fails to attach or load, check the
+requirements above; otherwise deploy the merged model on its own deployment.
 
 ### Option 2: Download Weights
 
