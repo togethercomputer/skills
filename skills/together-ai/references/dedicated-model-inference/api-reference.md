@@ -567,8 +567,9 @@ what each deployment received without reading headers, including a shadow target
   startup failure; the detail follows the colon in `status.message`.
 - **`FAILED` with `Timed out waiting for readiness`** — no replica provisioned within six
   hours. Read the stall cause in `status.message`; restart for a fresh budget.
-- **Model not deployable** — not every model is supported; a fine-tune deploys only if its
-  base model is supported. See [models-and-configs.md](models-and-configs.md).
+- **Model not deployable** — skip catalog architectures whose `deploymentProfiles` is empty
+  (they are not deployable on a dedicated endpoint). A fine-tune deploys only if its base
+  model is supported. See [models-and-configs.md](models-and-configs.md).
 - **`400 invalid filter expression`** — check filter field names and quoting.
 - **`409` on update/delete** — stale `etag` (shadow experiments and other etag-guarded
   resources). Re-read to get the current etag and retry.
