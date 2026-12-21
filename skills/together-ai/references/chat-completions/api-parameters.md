@@ -470,10 +470,10 @@ Common debug headers:
 | Code | Description |
 |------|-------------|
 | 200 | Success |
-| 400 | Bad request (invalid params) |
+| 400 | Bad request (invalid params); also `streaming_required` when a passthrough chat model is called without `stream=true` |
 | 401 | Unauthorized (invalid API key) |
 | 402 | Payment required (spending limit reached) |
-| 403 | Input token count + max_tokens exceeds model context length |
+| 403 | Forbidden; includes `third_party_data_sharing_blocked` for passthrough models while ZDR is on, and context-length overflows |
 | 404 | Model not found |
 | 429 | Rate limit exceeded |
 | 500 | Server error |

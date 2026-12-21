@@ -2,7 +2,7 @@
 
 ## Complete Model Table
 
-Serverless video models as of 2026-10-07 (source: [Serverless models](https://docs.together.ai/docs/serverless/models)). If a listed model returns an unavailable error, treat the runtime response and the [deprecations page](https://docs.together.ai/docs/deprecations) as the source of truth. `-` means not stated in the catalog: check the model's docs page before relying on a duration, size, or keyframe mode. Names ending in I2V take an input image; R2V takes reference media.
+Serverless video models as of 2026-10-07 (source: [Serverless models](https://docs.together.ai/docs/serverless/models)). If a listed model returns an unavailable error, treat the runtime response and the [deprecations page](https://docs.together.ai/docs/deprecations) as the source of truth. Every serverless video model is [passthrough](https://docs.together.ai/docs/serverless/models#passthrough-models): with zero data retention (default for new orgs) they return 403 `third_party_data_sharing_blocked` until an admin turns on **Prompt storage**, then **Passthrough models**. `-` means not stated in the catalog: check the model's docs page before relying on a duration, size, or keyframe mode. Names ending in I2V take an input image; R2V takes reference media.
 
 | Organization | Model | API String | Duration | Dimensions | FPS | Keyframes |
 |-------------|-------|-----------|----------|-----------|-----|-----------|

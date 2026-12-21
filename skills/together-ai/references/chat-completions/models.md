@@ -7,8 +7,14 @@ send one request with `max_tokens=1`; check the
 replacements. `client.models.list()` and `tg models public` cannot confirm serverless
 availability.
 
-Qwen3.6 Plus, Qwen3.7 Plus, Qwen3.7 Max, and Qwen3.8 Flash return 403
-`third_party_data_sharing_blocked` unless the organization enables third-party data sharing.
+Passthrough chat models (run on a third-party provider) are unavailable while the organization has
+zero data retention, which is the default for new orgs. They return 403
+`third_party_data_sharing_blocked` until an admin turns on **Prompt storage**, then **Passthrough
+models**, in [organization privacy settings](https://docs.together.ai/docs/privacy-and-security#organization-privacy-settings).
+They also require `stream=True` (400 `streaming_required` otherwise). Current passthrough chat
+IDs: `Qwen/Qwen3.6-Plus`, `Qwen/Qwen3.7-Plus`, `Qwen/Qwen3.7-Max`, `Qwen/Qwen3.8-Flash`,
+`Qwen/Qwen4-Max`. Full list:
+[passthrough model list](https://docs.together.ai/docs/serverless/models#passthrough-model-list).
 
 Source pages: [Serverless models](https://docs.together.ai/docs/serverless/models) and
 [Recommended models](https://docs.together.ai/docs/inference/recommended-models).
