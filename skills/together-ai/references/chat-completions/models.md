@@ -1,11 +1,16 @@
 # Chat Model Catalog
 
-Snapshot of the serverless catalog as of 2026-10-07. Serverless availability changes often; a
+Snapshot of the serverless catalog as of 2026-12-09. Serverless availability changes often; a
 model that drops off returns `Unable to access non-serverless model`. To confirm a chat model,
 send one request with `max_tokens=1`; check the
 [deprecations page](https://docs.together.ai/docs/deprecations) for retired models and their
 replacements. `client.models.list()` and `tg models public` cannot confirm serverless
 availability.
+
+Removed from serverless on 2026-12-09 (still on dedicated where noted on the deprecations
+page): `deepseek-ai/DeepSeek-V4-Pro-0813` → `deepseek-ai/DeepSeek-V4.1-Flash-1017`;
+`openai/gpt-oss-120b` → `zai-org/GLM-5.3-Flash`; `thinkingmachines/Inkling` →
+`thinkingmachines/Inkling-2-Small`; `together/Tev1-4B-experimental` (no replacement).
 
 Qwen3.6 Plus, Qwen3.7 Plus, Qwen3.7 Max, and Qwen3.8 Flash return 403
 `third_party_data_sharing_blocked` unless the organization enables third-party data sharing.
@@ -18,11 +23,11 @@ Source pages: [Serverless models](https://docs.together.ai/docs/serverless/model
 | Use Case | Model | API String | Alternatives |
 |----------|-------|-----------|-------------|
 | Chat | Kimi K3 | `moonshotai/Kimi-K3` | `zai-org/GLM-5.3`, `Qwen/Qwen3.8-2.4T-A95B` |
-| Reasoning | Kimi K3 | `moonshotai/Kimi-K3` | `deepseek-ai/DeepSeek-V4-Pro-0813`, `zai-org/GLM-5.3` |
-| Coding agents | GLM-5.3 | `zai-org/GLM-5.3` | `moonshotai/Kimi-K3`, `deepseek-ai/DeepSeek-V4-Flash-0731` |
+| Reasoning | Kimi K3 | `moonshotai/Kimi-K3` | `deepseek-ai/DeepSeek-V4.1-Flash-1017`, `zai-org/GLM-5.3` |
+| Coding agents | GLM-5.3 | `zai-org/GLM-5.3` | `moonshotai/Kimi-K3`, `deepseek-ai/DeepSeek-V4.1-Flash-1017` |
 | Small and fast | Qwen3.5 9B | `Qwen/Qwen3.5-9B` | `Qwen/Qwen3.8-Flash` |
-| Mid-size general | DeepSeek V4.1 Flash | `deepseek-ai/DeepSeek-V4.1-Flash` | `zai-org/GLM-5.3-Flash` |
-| Function calling | GLM-5.3 Flash | `zai-org/GLM-5.3-Flash` | `deepseek-ai/DeepSeek-V4-Flash-0731` |
+| Mid-size general | DeepSeek V4.1 Flash 1017 | `deepseek-ai/DeepSeek-V4.1-Flash-1017` | `zai-org/GLM-5.3-Flash` |
+| Function calling | GLM-5.3 Flash | `zai-org/GLM-5.3-Flash` | `deepseek-ai/DeepSeek-V4.1-Flash-1017` |
 | Batch (50% discount) | Llama 3.3 70B Turbo | `meta-llama/Llama-3.3-70B-Instruct-Turbo` | - |
 
 Kimi K3 thinks by default (`reasoning_effort="max"`) and returns its trace on
@@ -40,13 +45,12 @@ structured outputs are supported.
 | Z.ai | GLM-5.3 | `zai-org/GLM-5.3` | 1,048,575 | 1.40 / 4.40 | Yes | Yes |
 | Z.ai | GLM-5.3 Flash | `zai-org/GLM-5.3-Flash` | 1,048,575 | 0.15 / 0.50 | Yes | Yes |
 | Z.ai | GLM-5.2 | `zai-org/GLM-5.2` | 1,048,575 | 1.40 / 4.40 | Yes | Yes |
-| DeepSeek | DeepSeek V4 Pro 0813 | `deepseek-ai/DeepSeek-V4-Pro-0813` | 1,048,576 | 1.32 / 3.96 | Yes | Yes |
 | DeepSeek | DeepSeek V4 Flash 0731 | `deepseek-ai/DeepSeek-V4-Flash-0731` | 1,048,576 | 0.14 / 0.28 | Yes | Yes |
 | DeepSeek | DeepSeek V4.1 Flash | `deepseek-ai/DeepSeek-V4.1-Flash` | 1,000,000 | 0.30 / 1.20 | Yes | Yes |
-| Thinking Machines | Inkling | `thinkingmachines/Inkling` | 524,288 | 1.00 / 4.05 | Yes | Yes |
+| DeepSeek | DeepSeek V4.1 Flash 1017 | `deepseek-ai/DeepSeek-V4.1-Flash-1017` | 1,000,000 | 0.30 / 1.20 | Yes | Yes |
+| Thinking Machines | Inkling 2 Small | `thinkingmachines/Inkling-2-Small` | 1,048,576 | 0.30 / 1.00 | Yes | Yes |
 | MiniMax | MiniMax M3 | `MiniMaxAI/MiniMax-M3` | 524,288 | 0.30 / 1.20 | Yes | Yes |
 | Qwen | Qwen3.5 9B | `Qwen/Qwen3.5-9B` | 262,144 | 0.17 / 0.25 | Yes | Yes |
-| OpenAI | GPT-OSS 120B | `openai/gpt-oss-120b` | 131,072 | 0.15 / 0.60 | Yes | Yes |
 | Meta | Llama 3.3 70B Instruct Turbo | `meta-llama/Llama-3.3-70B-Instruct-Turbo` | 131,072 | 1.04 / 1.04 | Yes | Yes |
 | Qwen | Qwen3.8 2.4T A95B | `Qwen/Qwen3.8-2.4T-A95B` | - | 2.00 / 6.00 | - | - |
 | Qwen | Qwen3.7 Max | `Qwen/Qwen3.7-Max` | - | 1.50 / 4.50 | - | - |
@@ -55,7 +59,6 @@ structured outputs are supported.
 | Qwen | Qwen3.8 Flash | `Qwen/Qwen3.8-Flash` | 1,000,000 | 0.09 / 0.282 | - | - |
 | Meta | Muse Glimmer 30B | `meta-models/Muse-Glimmer-30B` | 131,072 | 0.35 / 1.50 | - | - |
 | Prism ML | Ternary Bonsai 27B | `Prism-ML/Ternary-Bonsai-27B` | 262,144 | free | - | - |
-| Together AI | Tev1 4B Experimental | `together/Tev1-4B-experimental` | 32,768 | 0.042 / free | - | - |
 
 ## Vision Models (serverless)
 
