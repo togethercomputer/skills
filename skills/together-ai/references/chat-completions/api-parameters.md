@@ -221,7 +221,23 @@ const response = await together.chat.completions.create({
 | Parameter | Type | Description |
 |-----------|------|-------------|
 | `safety_model` | string | Moderation model used to validate tokens; no moderation model is currently served serverless |
-| `compliance` | string | Set to `"hipaa"` for HIPAA mode |
+| `compliance` | string | Set to `"hipaa"` for HIPAA-eligible inference on that request. Org needs a signed BAA and Together enablement; without them the API returns HTTP 403. Supported serverless models today: `deepseek-ai/DeepSeek-V4.1-Flash-1017`, `deepseek-ai/DeepSeek-V4.1-Flash-1214`, `MiniMaxAI/MiniMax-M3.1-Flash`. Runs only in HIPAA-eligible data centers (can 429 even when standard capacity remains). Short-lived request cache stays in those data centers. |
+
+```python
+response = client.chat.completions.create(
+    model="MiniMaxAI/MiniMax-M3.1-Flash",
+    messages=[{"role": "user", "content": "Hello!"}],
+    compliance="hipaa",
+)
+```
+
+```typescript
+const response = await client.chat.completions.create({
+  model: "MiniMaxAI/MiniMax-M3.1-Flash",
+  messages: [{ role: "user", content: "Hello!" }],
+  compliance: "hipaa",
+});
+```
 
 ## Reasoning
 
@@ -473,7 +489,7 @@ Common debug headers:
 | 400 | Bad request (invalid params) |
 | 401 | Unauthorized (invalid API key) |
 | 402 | Payment required (spending limit reached) |
-| 403 | Input token count + max_tokens exceeds model context length |
+| 403 | Context length exceeded (`input` + `max_tokens`), or HIPAA `compliance="hipaa"` without org BAA/enablement |
 | 404 | Model not found |
 | 429 | Rate limit exceeded |
 | 500 | Server error |
