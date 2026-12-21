@@ -17,8 +17,8 @@ These models are current in the latest text-to-speech guide and are not listed i
 | Model | API String | Access | Endpoints | Pricing / Notes |
 |-------|-----------|--------|-----------|-----------------|
 | Orpheus 3B | `canopylabs/orpheus-3b-0.1-ft` | Serverless | REST, Streaming, WebSocket | $15 per 1M characters |
-| Kokoro | `hexgrad/Kokoro-82M` | Serverless | REST, Streaming, WebSocket | $4 per 1M characters |
-| Cartesia Sonic 3 | `cartesia/sonic-3` | Serverless / Dedicated / Reserved | REST | Build Tier 2+ |
+| Kokoro | `hexgrad/Kokoro-82M` | Serverless | REST, Streaming, WebSocket | $4 per 1M characters (recommended TTS) |
+| Qwen3 TTS 12Hz 1.7B | `Qwen/Qwen3-TTS-12Hz-1.7B` | Serverless | REST, Streaming, WebSocket | $20 per 1M characters |
 | Cartesia Sonic 2 | `cartesia/sonic-2` | Serverless / Dedicated / Reserved | REST | $65 per 1M characters, Build Tier 2+ |
 | Cartesia Sonic | `cartesia/sonic` | Serverless | REST | Listed in `/audio/speech` reference enum |
 | Deepgram Aura 2 | `deepgram/deepgram-aura-2` | Dedicated / Reserved | REST, Streaming, WebSocket | Dedicated only |
@@ -32,8 +32,10 @@ These models are current in the latest text-to-speech guide and are not listed i
 
 Notes:
 - Orpheus and Kokoro support realtime WebSocket streaming for the lowest-latency TTS flows.
-- Cartesia Sonic 2 and Sonic 3 require Build Tier 2 or higher on serverless and are also available on Dedicated and
-  Reserved Endpoints.
+- Cartesia Sonic 2 requires Build Tier 2 or higher on serverless and is also available on Dedicated
+  and Reserved Endpoints.
+- `cartesia/sonic-3` left serverless on 2026-12-18; use `hexgrad/Kokoro-82M` or
+  `Qwen/Qwen3-TTS-12Hz-1.7B` instead (see [recommended models](https://docs.together.ai/docs/inference/recommended-models)).
 - The `/audio/speech` API reference currently enumerates `cartesia/sonic`, `hexgrad/Kokoro-82M`, and
   `canopylabs/orpheus-3b-0.1-ft` in the request schema.
 
