@@ -48,6 +48,11 @@ gang scheduling on a running cluster is `domains/kueue.md` or `domains/volcano.m
 - Set the driver with `nvidia_version_id` (`--nvidia-version-id`, a driver version's `id` from `list_regions()`), or with `cuda_version` plus `nvidia_driver_version` from the same entry. A bare pair selects `ubuntu-22.04`, so for an entry with another `os` use its `id` (or add `--os` in the CLI). They are ordinary SDK arguments and CLI flags; there is no `driver_version` argument or `--driver-version` flag.
 - Credentials retrieval is part of provisioning. Do not stop at cluster creation if the user needs to run workloads immediately.
 - Slurm startup scripts (worker/login init, worker/controller prolog and epilog, extra `slurm.conf`) are **Slinky v1.0 only**. A non-zero exit from a worker prolog or epilog drains the node, and calling Slurm commands (`squeue`, `scontrol`, `sacctmgr`) inside any prolog/epilog can deadlock the scheduler.
+- On clusters with preemptible capacity, Kubernetes nodes carry `together.ai/compute-class=preemptible`
+  or `non-preemptible`. Slurm nodes carry matching features (`preemptible` / `non-preemptible`). Pin
+  Slurm jobs with `#SBATCH --constraint=preemptible` or `--constraint=non-preemptible`; a job without
+  a constraint can land on either. Use `--requeue` and shared-storage checkpoints for interruptible
+  Slurm work. Details: `references/gpu-clusters/cluster-management.md` (Preemptible scheduling).
 
 ## Open next
 
@@ -65,7 +70,7 @@ ones start with `## Contents`.
 | [scripts/gpu-clusters/manage_storage.py](scripts/gpu-clusters/manage_storage.py) | 129 | create, list, resize, delete shared volumes | managing storage on its own |
 | [references/gpu-clusters/cli.md](references/gpu-clusters/cli.md) | 343 | `tg` cluster and storage commands, create flags (`--nvidia-version-id`, `--os`, shared-volume flags), global flags, instance types, driver versions | a CLI flag or driver version |
 | [references/gpu-clusters/api-reference.md](references/gpu-clusters/api-reference.md) | 477 | cluster and storage endpoints, request fields, regions, instance types | an API field the script does not set |
-| [references/gpu-clusters/cluster-management.md](references/gpu-clusters/cluster-management.md) | 571 | architecture, access, Slurm config, GPU containers, scaling, storage, health checks, users, billing, troubleshooting, Terraform | operating or debugging a running cluster |
+| [references/gpu-clusters/cluster-management.md](references/gpu-clusters/cluster-management.md) | 616 | architecture, access, Slurm config, GPU containers, scaling, preemptible scheduling, storage, health checks, users, billing, troubleshooting, Terraform | operating or debugging a running cluster |
 
 ## Docs
 
@@ -74,5 +79,6 @@ ones start with `## Contents`.
 - [Clusters API](https://docs.together.ai/reference/clusters-create)
 - [GPU Cluster Pricing](https://www.together.ai/pricing#gpu-clusters) (rates)
 - [GPU Clusters Billing](https://docs.together.ai/docs/gpu-clusters-billing) (billing rules)
+- [Preemptible compute](https://docs.together.ai/docs/preemptible-compute)
 - [Slurm Startup Scripts](https://docs.together.ai/docs/slurm-startup-scripts)
 - [Instant GPU Clusters](https://www.together.ai/instant-gpu-clusters)

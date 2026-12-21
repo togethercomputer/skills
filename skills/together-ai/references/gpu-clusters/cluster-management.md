@@ -7,6 +7,7 @@
   - [Startup Scripts (Slinky v1.0 only)](#startup-scripts-slinky-v10-only)
 - [GPU Access in Containers](#gpu-access-in-containers)
 - [Scaling](#scaling)
+- [Preemptible scheduling](#preemptible-scheduling)
 - [Storage](#storage)
 - [Health Checks](#health-checks)
 - [User Management](#user-management)
@@ -251,6 +252,50 @@ sudo scontrol update NodeName=<node_name> State=drain Reason="scaling down"
 ### Combining Capacity
 
 Use reserved for baseline + on-demand for bursts.
+
+## Preemptible scheduling
+
+On clusters with preemptible capacity, pin interruptible workers to preemptible nodes and keep
+coordinators and serving replicas on standard nodes.
+
+### Kubernetes
+
+Nodes carry `together.ai/compute-class=preemptible` or `non-preemptible` (node names:
+`gpu-preemptible-dp` vs `gpu-dp`). Target with a `nodeSelector`:
+
+```yaml
+# Interruptible worker
+nodeSelector:
+  together.ai/compute-class: preemptible
+```
+
+```yaml
+# Coordinator / serving replica
+nodeSelector:
+  together.ai/compute-class: non-preemptible
+```
+
+### Slurm
+
+Preemptible nodes join the same partitions as standard nodes. Each node has a Slurm feature for
+its compute type: `preemptible` or `non-preemptible`. A job without a constraint can land on either.
+
+```bash
+# Interruptible job: only preemptible nodes
+#SBATCH --constraint=preemptible
+```
+
+```bash
+# Must not be preempted: only standard nodes
+#SBATCH --constraint=non-preemptible
+```
+
+List each node with its features: `sinfo -N -o '%N %f'`.
+
+For checkpointed interruptible jobs, also set `#SBATCH --requeue` so Slurm resubmits the job when
+a node is reclaimed. Resume from shared storage (`/home`) when `SLURM_RESTART_COUNT` is above 0.
+
+Docs: [Preemptible compute](https://docs.together.ai/docs/preemptible-compute).
 
 ## Storage
 
