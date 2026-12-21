@@ -98,5 +98,9 @@
   {
     "query": "Run Claude Code on Amazon Bedrock with my AWS credentials.",
     "should_trigger": false
+  },
+  {
+    "query": "does together have capacity for a 64x H100 cluster anywhere next week? if not, which SKU/region is closest",
+    "should_trigger": true
   }
 ]

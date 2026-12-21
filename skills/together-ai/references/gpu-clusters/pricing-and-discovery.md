@@ -28,6 +28,8 @@ credits a create request needs), see
 The regions response does **not** include pricing or prove that capacity is in
 stock. Do not infer price from GPU generation, response order, or a static
 instance-type list. A create request can still return `409 Out of stock`.
+To check whether a cluster of a given size fits now or in a window, use the
+capacity check in [capacity.md](capacity.md).
 
 ## Read-only inventory
 

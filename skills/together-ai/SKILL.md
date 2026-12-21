@@ -1,6 +1,6 @@
 ---
 name: together-ai
-description: "Together AI platform skill covering every product area: chat completions and streaming text generation, tool calling, structured outputs, reasoning and vision models; image generation and editing (FLUX, Kontext); video generation; text-to-speech and speech-to-text; embeddings and reranking; fine-tuning (LoRA, full, DPO, VLM, BYOM); batch inference; code sandboxes; dedicated model inference (tg endpoints, deployments, autoscaling, traffic splits, model and LoRA uploads); dedicated containers (Sprocket, Jig); GPU clusters (Kubernetes, Slurm) with Kueue or Volcano scheduling; and TogetherLink (tlink, tclaude) for running Claude Code, Codex, OpenCode, or desktop apps on Together models. Reach for it whenever the user builds, debugs, deploys, trains, or operates anything on Together AI, or mentions the together SDK, the tg CLI, TogetherLink, api.together.ai, TOGETHER_API_KEY, or a Together-hosted model id. The skill body routes each request to the matching domain guide."
+description: "Together AI platform skill covering every product area: chat completions and streaming text generation, tool calling, structured outputs, reasoning and vision models; image generation and editing (FLUX, Kontext); video generation; text-to-speech and speech-to-text; embeddings and reranking; fine-tuning (LoRA, full, DPO, VLM, BYOM); batch inference; code sandboxes; dedicated model inference (tg endpoints, deployments, autoscaling, traffic splits, model and LoRA uploads); dedicated containers (Sprocket, Jig); GPU clusters (Kubernetes, Slurm, capacity checks) with Kueue or Volcano scheduling; and TogetherLink (tlink, tclaude) for running Claude Code, Codex, OpenCode, or desktop apps on Together models. Reach for it whenever the user builds, debugs, deploys, trains, or operates anything on Together AI, or mentions the together SDK, the tg CLI, TogetherLink, api.together.ai, TOGETHER_API_KEY, or a Together-hosted model id. The skill body routes each request to the matching domain guide."
 ---
 
 # Together AI
@@ -42,15 +42,16 @@ only when it holds a detail you need. Paths are relative to this skill's directo
 | `domains/sandboxes.md` | run code in isolated sandboxes with `together-sandbox`, which replaces the retired Code Interpreter (`code_interpreter`) |
 | `domains/dedicated-model-inference.md` | dedicated endpoints (`tg endpoints`, `client.endpoints`): deploy, autoscale, traffic split, A/B, shadow, metrics, model/LoRA upload, v1 migration (HTTP 403 `endpoints_v1_create_access_disabled`) |
 | `domains/dedicated-containers.md` | your own Docker inference worker: Sprocket, Jig, queue jobs |
-| `domains/gpu-clusters.md` | H100/H200/B200 clusters, Kubernetes or Slurm, shared storage, credentials |
+| `domains/gpu-clusters.md` | H100/H200/B200 clusters, Kubernetes or Slurm, shared storage, credentials; GPU capacity checks (which regions and SKUs have free GPUs, whether N GPUs fit, watch until they do) |
 | `domains/kueue.md` | quota-gated job queueing on a Together Kubernetes cluster |
 | `domains/volcano.md` | all-or-nothing gang scheduling on a Together Kubernetes cluster |
 | `domains/togetherlink.md` | TogetherLink (`tlink`, `tclaude`): run Claude Code, Codex, OpenCode, Pi Code, Claude Desktop, or ChatGPT Desktop on Together models; install, keys, `--main` pinning, headless runs, usage |
 
 Close calls: a still image is `images`, motion is `video`. Hosting a model is
 `dedicated-model-inference`, hosting your own container image is `dedicated-containers`, raw nodes
-are `gpu-clusters`. Jobs that wait for quota use `kueue`; pods that must start together use
-`volcano`. Running an existing coding agent or desktop app on Together models is `togetherlink`;
+are `gpu-clusters`, and so is whether free GPUs exist for a cluster. Jobs that wait for quota use
+`kueue`; pods that must start together use `volcano`. Running an existing coding agent or desktop
+app on Together models is `togetherlink`;
 calling the API from the user's own code is `chat-completions` or `images`. A task spanning areas
 (chat + images + audio, or tune then deploy) reads each guide when it reaches that step.
 
