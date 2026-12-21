@@ -143,6 +143,7 @@ curl -X POST "https://api.together.ai/v2/projects/$PROJECT_ID/endpoints/ep_abc12
 | `model` | Yes | Model resource name. Omit `/revisions/{rv}` to pin the latest revision at create time. |
 | `config` | Yes | Config-revision resource name. Hardware and engine are fixed for the deployment's life. |
 | `autoscaling` | Yes | Replica bounds + optional scaling metrics. See [Autoscaling](#autoscaling). |
+| `placement` | No | Where replicas may run. Inline form: `inline.regions`, `inline.constraint` (`ENFORCEMENT_REQUIRED` or `ENFORCEMENT_PREFERRED`), and optional `inline.compliancePolicy.hipaa`. Profile form: `{"profile": "pp_..."}`. HIPAA (inline or via a profile that requires HIPAA-eligible clusters) is immutable after create; see [Troubleshooting](#troubleshooting). |
 
 The speculator (draft model for speculative decoding) comes from the config and is pinned at
 creation — it cannot be set on the deployment.
@@ -200,6 +201,8 @@ Rules:
 - `min < max` — autoscaling on. With no metric specified, the platform scales on concurrent
   in-flight requests per replica (default target 8).
 - `0 / 0` — stops the deployment. `min 0` with a positive max is **rejected**.
+- A HIPAA-eligible deployment places replicas only on HIPAA-eligible clusters, so it reaches
+  `max_replicas` only when those clusters have enough free capacity.
 
 ```python
 client.endpoints.deployments.update(
@@ -563,6 +566,14 @@ what each deployment received without reading headers, including a shadow target
 - **`DEGRADED` with `Cannot place replicas: insufficient GPU capacity`** — hardware for the
   config is constrained. The scheduler keeps retrying; compare `status.scheduledReplicas` to
   `desiredReplicas`. Request fewer replicas or pick a smaller-footprint config.
+- **`FAILED` / unplaceable with `Cannot place replicas: …` on a HIPAA-eligible deployment** —
+  required regions have no HIPAA-eligible cluster for the hardware. Relax regions, use
+  `preferred`, or pick hardware/regions whose instance-type `compliance` entry has
+  `policy.hipaa: true` (see [models-and-configs.md](models-and-configs.md)).
+- **HTTP 403 `HIPAA deployments are not enabled for this organization`** — create requested
+  HIPAA (inline `compliancePolicy.hipaa` or a placement profile that requires HIPAA-eligible
+  clusters) but the org is not enabled. Needs a signed BAA and Together enablement; otherwise
+  deploy without HIPAA.
 - **`DEGRADED` with `Startup stalled` / `Not ready`** — a placed replica is booting or hit a
   startup failure; the detail follows the colon in `status.message`.
 - **`FAILED` with `Timed out waiting for readiness`** — no replica provisioned within six

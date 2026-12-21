@@ -87,7 +87,7 @@ name/ID (adds a deployment to it).
 | `--placement` | — | Placement profile ID to use. |
 | `--placement.regions` | — | Comma-separated inline placement regions (mutually exclusive with `--placement`). |
 | `--placement.constraint` | — | `required` or `preferred` — how strictly to enforce inline placement regions. |
-| `--placement.hipaa` | off | Require HIPAA-eligible placement. |
+| `--placement.hipaa` | off | Create a HIPAA-eligible deployment: runs only on HIPAA-eligible clusters and applies zero data retention to its requests. Org needs a signed BAA and enablement first; immutable after create. See the HIPAA rule in `domains/dedicated-model-inference.md`. |
 | `--inactive-timeout` | off | Minutes without requests before the deployment stops itself: `0` (off) or `30` to `1440`. |
 | `--max-concurrent-requests-per-replica` | platform default | Maximum in-flight inference requests per replica. `0` means unlimited when the config limit is 1 or less. |
 | `--traffic-weight` | — | Capacity weight for this deployment in the endpoint's traffic split, set at deploy time. Other deployments keep their weights. `0` deploys it with no live traffic. |
