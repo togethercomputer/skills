@@ -10,6 +10,7 @@
 - [Function Calling Format](#function-calling-format)
 - [VLM Conversational Format](#vlm-conversational-format)
 - [VLM Instruction Format](#vlm-instruction-format)
+- [VLM Preference Format](#vlm-preference-format)
 - [File Formats](#file-formats)
 - [Loss Masking](#loss-masking)
 - [Sample Weights](#sample-weights)
@@ -230,6 +231,38 @@ For preference fine-tuning with function calling, the `tools` field goes inside 
   "completion": [{"type": "text", "text": "The image shows..."}]
 }
 ```
+
+## VLM Preference Format
+
+Same shape as [Preference/DPO Format](#preferencedpo-format), with VLM content blocks in
+`input.messages` (images on the user role only):
+
+```json
+{
+  "input": {
+    "messages": [
+      {
+        "role": "user",
+        "content": [
+          {"type": "text", "text": "How many oranges are in the bowl?"},
+          {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64,iVBORw0KGgo..."}}
+        ]
+      }
+    ]
+  },
+  "preferred_output": [
+    {"role": "assistant", "content": [{"type": "text", "text": "There are at least 7 oranges."}]}
+  ],
+  "non_preferred_output": [
+    {"role": "assistant", "content": [{"type": "text", "text": "There are 11 oranges."}]}
+  ]
+}
+```
+
+**Qwen3.5 27B, Qwen3.6 27B, and Qwen3.8 27B do not accept images in preference data.** A preference
+job on one of these models fails at its first training batch if the data includes images. To train
+those models on images, use the conversational or instruction VLM format for supervised
+fine-tuning instead.
 
 ## File Formats
 
