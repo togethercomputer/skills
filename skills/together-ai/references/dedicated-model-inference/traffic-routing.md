@@ -274,6 +274,10 @@ Operating notes:
   by re-reading. Use `update_mask` (`"source"`, `"description"`).
 - Targets are sub-resources (`shadow_experiments.targets.create/list/retrieve/update/delete`).
   Removing the last target makes the experiment `INACTIVE` (mirroring stops, config kept).
+- **Console create:** The New shadow test form's **Shadow deployments** picker takes one or more
+  weight-`0` candidates that are not on live traffic. Each selected deployment becomes a target
+  named after the deployment (description copied from the test). One sampling decision applies to
+  every target at the full sample rate.
 - If a target is provisioning/stopped/unhealthy, copies are silently dropped — callers are
   never affected, and mirroring self-recovers. A copy that never reaches the target does not
   appear in its metrics. A copy that reaches it and fails appears there with a `5xx`
