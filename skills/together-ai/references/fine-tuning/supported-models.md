@@ -1,6 +1,7 @@
 # Fine-tuning Supported Models
 ## Contents
 
+- [Query model limits](#query-model-limits)
 - [Recommended Starting Models](#recommended-starting-models)
 - [LoRA Fine-tuning Models](#lora-fine-tuning-models)
 - [Full Fine-tuning](#full-fine-tuning)
@@ -9,6 +10,28 @@
 - [DPO/Preference Training](#dpopreference-training)
 - [BYOM (Bring Your Own Model)](#byom)
 
+## Query model limits
+
+Before uploading data, call `client.fine_tuning.model_limits(model_name=...)` (GET
+`/fine-tunes/models/limits`) to confirm training modes and hyperparameter bounds for one model.
+The response includes `supports_full_training`, `supports_vision`, `supports_tools`,
+`supports_reasoning`, `max_seq_length_sft`, `max_seq_length_dpo`, and nested `lora_training` /
+`full_training` objects (batch-size bounds, max LoRA rank, target modules). The Python SDK also
+fetches these limits automatically inside `create`; call `model_limits` directly to validate
+hyperparameters or build a job-configuration UI first. CLI: `tg fine-tuning model-limits MODEL`.
+
+```python
+from together import Together
+
+client = Together()
+
+limits = client.fine_tuning.model_limits(
+    model_name="meta-llama/Meta-Llama-3.1-8B-Instruct-Reference",
+)
+print(limits.supports_full_training)
+print(limits.max_seq_length_sft)
+print(limits.lora_training.max_rank)
+```
 
 ## Recommended Starting Models
 
@@ -123,7 +146,9 @@ The `lora_r` parameter defaults to 64 but is capped per model. Setting `lora_r` 
 
 ## Full Fine-tuning
 
-Same models as LoRA, but batch sizes are generally smaller. Key full-fine-tuning-only models:
+Same models as LoRA, but batch sizes are generally smaller. Large MoE models, long-context
+variants, and some VLMs are LoRA-only; check `supports_full_training` via `model_limits` before
+submitting a full job. Key full-fine-tuning-only models:
 
 | Organization | Model | API String | Context (SFT) |
 |-------------|-------|-----------|---------------|
