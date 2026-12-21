@@ -149,6 +149,10 @@ tg fine-tuning download ft-abc123 --checkpoint-type adapter    # LoRA jobs: adap
 | `--checkpoint-step`, `-s` | Checkpoint step to download, from `tg fine-tuning list-checkpoints`. Defaults to the final weights. `ft-abc123:48` is shorthand. |
 | `--checkpoint-type`, `-c` | `default`, `merged`, or `adapter`. `default` resolves to `merged` for LoRA jobs and to the full weights for full fine-tunes. `merged` and `adapter` apply to LoRA jobs only. |
 
+Each entry from `tg fine-tuning list-checkpoints` / `client.fine_tuning.list_checkpoints` includes a
+`checkpoint` field (`model` or `adapter`) that identifies the artifact for download requests when
+you pass `checkpoint_step`.
+
 The Python SDK call is `fine_tuning.content`, which returns the archive as a binary response. Pass
 `checkpoint` explicitly unless you set `checkpoint_step`, which overrides it:
 
@@ -232,10 +236,10 @@ events = client.fine_tuning.list_events(id=job_id)
 for event in events.data:
     print(event.message)
 
-# List checkpoints
+# List checkpoints (checkpoint is "model" or "adapter"; use it with checkpoint_step downloads)
 checkpoints = client.fine_tuning.list_checkpoints(id=job_id)
 for cp in checkpoints.data:
-    print(f"Step {cp.step}: {cp.checkpoint_type} {cp.object_id}")
+    print(f"Step {cp.step}: {cp.checkpoint} {cp.object_id}")
 
 # List per-step training metrics (loss, learning rate, grad norm, eval/loss, ...)
 metrics = client.fine_tuning.list_metrics(job_id)
