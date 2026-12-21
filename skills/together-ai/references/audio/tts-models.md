@@ -16,8 +16,8 @@ These models are current in the latest text-to-speech guide and are not listed i
 
 | Model | API String | Access | Endpoints | Pricing / Notes |
 |-------|-----------|--------|-----------|-----------------|
-| Orpheus 3B | `canopylabs/orpheus-3b-0.1-ft` | Serverless | REST, Streaming, WebSocket | $15 per 1M characters |
 | Kokoro | `hexgrad/Kokoro-82M` | Serverless | REST, Streaming, WebSocket | $4 per 1M characters |
+| Qwen3 TTS 12Hz 1.7B | `Qwen/Qwen3-TTS-12Hz-1.7B` | Serverless | REST, Streaming, WebSocket | $20 per 1M characters |
 | Cartesia Sonic 3 | `cartesia/sonic-3` | Serverless / Dedicated / Reserved | REST | Build Tier 2+ |
 | Cartesia Sonic 2 | `cartesia/sonic-2` | Serverless / Dedicated / Reserved | REST | $65 per 1M characters, Build Tier 2+ |
 | Cartesia Sonic | `cartesia/sonic` | Serverless | REST | Listed in `/audio/speech` reference enum |
@@ -31,11 +31,11 @@ These models are current in the latest text-to-speech guide and are not listed i
 | MiniMax Speech 2.6 Turbo | `minimax/speech-2.6-turbo` | Dedicated / Reserved | REST, Streaming, WebSocket | Dedicated only |
 
 Notes:
-- Orpheus and Kokoro support realtime WebSocket streaming for the lowest-latency TTS flows.
+- Kokoro and Qwen3 TTS support realtime WebSocket streaming for the lowest-latency TTS flows.
 - Cartesia Sonic 2 and Sonic 3 require Build Tier 2 or higher on serverless and are also available on Dedicated and
   Reserved Endpoints.
-- The `/audio/speech` API reference currently enumerates `cartesia/sonic`, `hexgrad/Kokoro-82M`, and
-  `canopylabs/orpheus-3b-0.1-ft` in the request schema.
+- `canopylabs/orpheus-3b-0.1-ft` was removed from serverless on 2026-12-01; use `hexgrad/Kokoro-82M` or
+  `Qwen/Qwen3-TTS-12Hz-1.7B` instead.
 
 ## REST Parameters
 
@@ -58,7 +58,7 @@ Current behavior from the docs and reference:
 - `response_format` defaults to `wav`
 - when `stream=true`, the only supported HTTP `response_format` is `raw`
 - `alignment=word` is only supported on streaming requests
-- `/audio/speech` documents default sample rates of `24000` for Orpheus/Kokoro and `44100` for `cartesia/sonic`
+- `/audio/speech` documents default sample rates of `24000` for Kokoro/Qwen3 TTS and `44100` for `cartesia/sonic`
 
 SDK response types (Python SDK):
 - Non-streaming: `client.audio.speech.create()` returns a `BinaryAPIResponse`. Save with `response.write_to_file(path)`.
@@ -172,15 +172,11 @@ for model_voices in response.data:
 Or via cURL:
 
 ```bash
-curl -X GET "https://api.together.ai/v1/voices?model=canopylabs/orpheus-3b-0.1-ft" \
+curl -X GET "https://api.together.ai/v1/voices?model=hexgrad/Kokoro-82M" \
   -H "Authorization: Bearer $TOGETHER_API_KEY"
 ```
 
 ## Voice Lists
-
-### Orpheus
-
-`tara`, `leah`, `jess`, `leo`, `dan`, `mia`, `zac`, `zoe`
 
 ### Kokoro
 
@@ -191,6 +187,10 @@ curl -X GET "https://api.together.ai/v1/voices?model=canopylabs/orpheus-3b-0.1-f
 `jf_tebukuro`, `jm_kumo`, `zf_xiaobei`, `zf_xiaoni`, `zf_xiaoxiao`, `zf_xiaoyi`, `zm_yunjian`,
 `zm_yunxi`, `zm_yunxia`, `zm_yunyang`, `ef_dora`, `em_alex`, `em_santa`, `ff_siwis`, `hf_alpha`,
 `hf_beta`, `hm_omega`, `hm_psi`, `if_sara`, `im_nicola`, `pf_dora`, `pm_alex`, `pm_santa`
+
+### Qwen3 TTS
+
+`vivian`, `serena`, `uncle_fu`, `dylan`, `eric`, `ryan`, `aiden`, `ono_anna`, `sohee`
 
 ### Cartesia
 

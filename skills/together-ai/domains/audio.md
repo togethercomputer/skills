@@ -2,7 +2,7 @@
 
 Text-to-speech (REST, streaming, realtime WebSocket) and speech-to-text (transcription,
 translation, diarization, timestamps, realtime). Serverless TTS includes `hexgrad/Kokoro-82M`,
-`cartesia/sonic-3`, and `canopylabs/orpheus-3b-0.1-ft`; STT includes
+`cartesia/sonic-3`, and `Qwen/Qwen3-TTS-12Hz-1.7B`; STT includes
 `openai/whisper-large-v3` and `nvidia/parakeet-tdt-0.6b-v3`.
 
 ## Workflow

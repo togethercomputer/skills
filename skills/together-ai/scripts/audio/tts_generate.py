@@ -172,12 +172,12 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--model",
-        default="canopylabs/orpheus-3b-0.1-ft",
+        default="hexgrad/Kokoro-82M",
         help="TTS model",
     )
     parser.add_argument(
         "--voice",
-        default="tara",
+        default="af_heart",
         help="Voice identifier",
     )
     parser.add_argument(
