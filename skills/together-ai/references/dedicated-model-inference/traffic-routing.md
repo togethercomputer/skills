@@ -219,6 +219,12 @@ client.endpoints.ab_experiments.update(
 )
 ```
 
+To drop a variant without a rollout, pass its deployment ID to
+`tg endpoints update <dep_id> --detach`. The CLI removes the variant and gives its percent to the
+control; other variants keep their percents. If the deployment is the control, or the test would
+have fewer than two members, the CLI deletes the whole test instead. The deployment itself stays
+on the endpoint.
+
 To ship a winning variant, delete the test (`rm abx_abc123`) and move traffic with a
 [gradual cutover](#replace-a-deployment-gradual-cutover): give the variant a traffic weight
 and take the old control to `--traffic-weight 0`. Deleting the test returns all traffic to
@@ -279,6 +285,8 @@ Operating notes:
   appear in its metrics. A copy that reaches it and fails appears there with a `5xx`
   `status_code`.
 - Mirrored requests are never re-sampled; shadow loops are prevented automatically.
+- To stop mirroring to one target, run `tg endpoints update <target_dep_id> --detach`. The CLI
+  removes that target and deletes the experiment if no targets remain.
 - Delete the experiment (`rm exp_abc123`) to stop all mirroring (cascade-deletes targets).
   Remove a deployment from experiments before deleting the deployment.
 
