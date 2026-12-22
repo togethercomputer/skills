@@ -176,7 +176,7 @@ job = client.fine_tuning.create(
     model="Qwen/Qwen3-4B",               # Base template (infrastructure config)
     from_hf_model="my-org/my-custom-model",  # Your actual model
     training_file=file_id,
-    hf_api_token="hf_xxx",               # Optional, for private repos
+    hf_api_token="hf_xxx",  # Optional; omit if a HF token is saved in the console
 )
 ```
 

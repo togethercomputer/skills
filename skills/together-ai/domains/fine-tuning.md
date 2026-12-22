@@ -20,6 +20,7 @@ tokens. Serving the result is `domains/dedicated-model-inference.md`.
 
 - Use the method-specific script; each method has its own data format and parameters.
 - Parameterize dataset paths, model IDs, and suffixes instead of hardcoding a demo dataset.
+- Prefer a Hugging Face token [saved in the console](https://docs.together.ai/docs/administration/integrations#connect-hugging-face-hub) over `hf_api_token` on the job. Together deletes `hf_api_token` and `wandb_api_key` after the job finishes, so jobs that pass either cannot auto-restart; recreate them instead.
 
 ## Open next
 
@@ -32,7 +33,7 @@ tokens. Serving the result is `domains/dedicated-model-inference.md`.
 | [scripts/fine-tuning/vlm_finetune.py](scripts/fine-tuning/vlm_finetune.py) | 312 | image-text data and VLM job | vision-language tuning |
 | [references/fine-tuning/data-formats.md](references/fine-tuning/data-formats.md) | 368 | every dataset format (conversational, instruction, DPO, reasoning, tools, VLM), loss masking, sample weights, validation | preparing or debugging a dataset |
 | [references/fine-tuning/supported-models.md](references/fine-tuning/supported-models.md) | 185 | models per method, recommended starting models, BYOM | choosing a base model |
-| [references/fine-tuning/deployment.md](references/fine-tuning/deployment.md) | 318 | deploying on dedicated model inference (CLI and SDK) or downloading weights, training parameters, monitoring, continued fine-tuning, pricing | tuning hyperparameters or deploying the result |
+| [references/fine-tuning/deployment.md](references/fine-tuning/deployment.md) | 325 | deploying on dedicated model inference (CLI and SDK) or downloading weights, training parameters, monitoring (HF/W&B token restart rules), continued fine-tuning, pricing | tuning hyperparameters or deploying the result |
 
 ## Docs
 
