@@ -188,7 +188,7 @@ tar -xvf model.tar
 | `lora_alpha` | int | 16 | LoRA scaling factor |
 | `train_on_inputs` | bool/str | "auto" | Train on prompts/user msgs |
 | `n_evals` | int | 0 | Validation evaluations (>0 to use validation set) |
-| `wandb_api_key` | string | - | W&B integration |
+| `wandb_api_key` | string | - | W&B integration. Deleted after the job finishes; jobs that pass it cannot auto-restart. |
 | `from_checkpoint` | string | - | Continue from previous job ID |
 
 ### DPO-specific Parameters
@@ -209,12 +209,20 @@ tar -xvf model.tar
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
 | `from_hf_model` | string | - | HuggingFace model ID |
-| `hf_api_token` | string | - | HuggingFace token (for private repos) |
+| `hf_api_token` | string | - | Hugging Face token for private or gated repos. Omit when a token is [saved in the console](https://docs.together.ai/docs/administration/integrations#connect-hugging-face-hub); a request token overrides the saved one. Deleted after the job finishes, so jobs that pass it cannot auto-restart. |
 
 ## Job Monitoring
 
 ### Status Flow
 `Pending` -> `Queued` -> `Running` -> `Uploading` -> `Completed`
+
+### Automatic restarts
+
+Internal failures (for example hardware) may restart a job automatically; restarts are not
+guaranteed. Together deletes `hf_api_token` and `wandb_api_key` from the job after it finishes, so
+a job created with either cannot restart — create it again. To keep a Hugging Face job
+restartable, [save the token in the console](https://docs.together.ai/docs/administration/integrations#connect-hugging-face-hub)
+and omit `hf_api_token`.
 
 ### Python SDK
 
