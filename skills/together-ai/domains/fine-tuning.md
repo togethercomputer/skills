@@ -14,7 +14,8 @@ tokens. Serving the result is `domains/dedicated-model-inference.md`.
 3. Validate the dataset format before uploading, so bad files fail before you spend tokens.
 4. Upload the file and keep its ID, then create the job with method-specific parameters.
 5. Poll job state and events until it is terminal; read checkpoints and per-step metrics.
-6. Deploying the tuned model is a separate step; a finished job is not a served model.
+6. Deploying the tuned model is a separate step; a finished job is not a served model. LoRA jobs
+   on most base models produce only an adapter — the platform merges it on deploy.
 
 ## Rules
 
@@ -32,7 +33,7 @@ tokens. Serving the result is `domains/dedicated-model-inference.md`.
 | [scripts/fine-tuning/vlm_finetune.py](scripts/fine-tuning/vlm_finetune.py) | 312 | image-text data and VLM job | vision-language tuning |
 | [references/fine-tuning/data-formats.md](references/fine-tuning/data-formats.md) | 368 | every dataset format (conversational, instruction, DPO, reasoning, tools, VLM), loss masking, sample weights, validation | preparing or debugging a dataset |
 | [references/fine-tuning/supported-models.md](references/fine-tuning/supported-models.md) | 185 | models per method, recommended starting models, BYOM | choosing a base model |
-| [references/fine-tuning/deployment.md](references/fine-tuning/deployment.md) | 318 | deploying on dedicated model inference (CLI and SDK) or downloading weights, training parameters, monitoring, continued fine-tuning, pricing | tuning hyperparameters or deploying the result |
+| [references/fine-tuning/deployment.md](references/fine-tuning/deployment.md) | 330 | deploying on dedicated model inference (CLI and SDK) or downloading weights (adapter-only LoRA), training parameters, monitoring, continued fine-tuning, pricing | tuning hyperparameters or deploying the result |
 
 ## Docs
 

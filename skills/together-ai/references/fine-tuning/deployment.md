@@ -14,11 +14,13 @@
 
 A completed job is already a private model in your project, so it deploys on dedicated model
 inference (DMI) with no upload step. Deploy it by its model object ID (`ml_...`): `model_object_id`
-in `tg fine-tuning retrieve`, or `job.api_model_object_id` in the Python SDK. `model_output_name`
-(`x_model_output_name` in the SDK) is not a deployable identifier. This needs `together` 3.x and CLI
-3.x. In 2.x, `client.endpoints.create(model=..., hardware=...)` and `tg endpoints create` call the
-retired v1 API, which returns HTTP 403 `endpoints_v1_create_access_disabled`. Scaling, traffic
-splits, and teardown details are in `domains/dedicated-model-inference.md`.
+in `tg fine-tuning retrieve`, or `job.api_model_object_id` in the Python SDK. For a LoRA job that
+did not build a merged model, `model_object_id` is the adapter's ID; deploying it merges the
+adapter into the base model. `model_output_name` (`x_model_output_name` in the SDK) is not a
+deployable identifier. This needs `together` 3.x and CLI 3.x. In 2.x,
+`client.endpoints.create(model=..., hardware=...)` and `tg endpoints create` call the retired v1
+API, which returns HTTP 403 `endpoints_v1_create_access_disabled`. Scaling, traffic splits, and
+teardown details are in `domains/dedicated-model-inference.md`.
 
 The CLI creates the endpoint, attaches a deployment, and routes all traffic to it in one step:
 
@@ -136,34 +138,45 @@ client.endpoints.delete(endpoint.id, project_id=project_id)
 
 Download the weights to run them locally or on your own infrastructure.
 
+LoRA jobs on most base models do not build a merged model. Deploying those jobs on a dedicated
+endpoint merges the adapter into the base model. Outside Together, download the adapter and merge
+it yourself. A LoRA job builds a merged model when it continues from an earlier checkpoint or
+starts from a Hugging Face model, or when its base model needs the merge during training. Check
+with `tg fine-tuning list-checkpoints <JOB_ID>` — a job with a merged model has a Final Merged
+row.
+
 ```shell
-tg fine-tuning download ft-abc123                              # final weights
+tg fine-tuning download ft-abc123                              # final artifact (model or adapter)
 tg fine-tuning download ft-abc123 --output-dir ./my-model
-tg fine-tuning download ft-abc123 --checkpoint-step 48         # an intermediate checkpoint
-tg fine-tuning download ft-abc123 --checkpoint-type adapter    # LoRA jobs: adapter weights only
+tg fine-tuning download ft-abc123 --checkpoint-step 48 --checkpoint-type adapter
+tg fine-tuning download ft-abc123 --checkpoint-type adapter    # LoRA adapter weights
 ```
 
 | Option | Description |
 |---|---|
-| `--output-dir`, `-o` | Directory to save the archive in. |
-| `--checkpoint-step`, `-s` | Checkpoint step to download, from `tg fine-tuning list-checkpoints`. Defaults to the final weights. `ft-abc123:48` is shorthand. |
-| `--checkpoint-type`, `-c` | `default`, `merged`, or `adapter`. `default` resolves to `merged` for LoRA jobs and to the full weights for full fine-tunes. `merged` and `adapter` apply to LoRA jobs only. |
+| `--output-dir`, `-o` | Output directory. Defaults to a directory named after the checkpoint's model object ID. |
+| `--checkpoint-step`, `-s` | Checkpoint step to download, from `tg fine-tuning list-checkpoints`. Defaults to the final checkpoint. `ft-abc123:48` is shorthand. |
+| `--checkpoint-type`, `-c` | `default`, `merged`, or `adapter`. For the final checkpoint, `default` and `merged` download the job's model (`model_object_id`): full weights, a merged LoRA model, or the adapter when the LoRA job built none. `adapter` downloads `adapter_object_id`. For intermediate LoRA checkpoints without a merge, pass `adapter`. Default: `default`. |
 
-The Python SDK call is `fine_tuning.content`, which returns the archive as a binary response. Pass
-`checkpoint` explicitly unless you set `checkpoint_step`, which overrides it:
+CLI 3.7.0+ writes registry files into a directory. Together CLI 3.6.0 and earlier request the
+merged model by default and fail on adapter-only jobs (`Training job is not downloadable`);
+upgrade or pass `--checkpoint-type adapter`. The Python SDK still returns a `.tar.zst` archive.
+Omit `checkpoint` unless you need a specific type; `checkpoint_step` overrides it:
 
 ```python
-response = client.fine_tuning.content(ft_id="ft-abc123", checkpoint="merged")
+response = client.fine_tuning.content(ft_id="ft-abc123")
 response.write_to_file("my-model/model.tar.zst")
+# LoRA without a merged model: omit checkpoint (adapter) or pass checkpoint="adapter".
+# checkpoint="merged" returns 404 when the job has no merged model.
 ```
 
 | Job type | `checkpoint` values | What you get |
 |---|---|---|
-| LoRA | `merged`, `adapter`, `model_output_path` | `merged`: base model plus adapter as self-contained weights. `adapter`: the LoRA adapter only, to load on the base model yourself (for example, with PEFT or vLLM). |
+| LoRA | `merged`, `adapter`, `model_output_path` | Omit `checkpoint` for the merged model when the job built one, otherwise the adapter. `merged` returns self-contained base+adapter weights, or 404 when the job has no merged model. `adapter` returns LoRA weights only (load on the base model with PEFT or vLLM). |
 | Full | `model_output_path` only | The full trained weights. `adapter` returns an error. |
 
-`model_output_path` is the raw training output before any merging. The archive is a `.tar.zst`
-([Zstandard](https://github.com/facebook/zstd)), so decompress it before extracting:
+`model_output_path` returns the same artifact as omitting `checkpoint`. The SDK archive is a
+`.tar.zst` ([Zstandard](https://github.com/facebook/zstd)); decompress it before extracting:
 
 ```shell
 zstd -d model.tar.zst      # macOS: brew install zstd
