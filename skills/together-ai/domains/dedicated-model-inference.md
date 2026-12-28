@@ -108,6 +108,15 @@ your own Docker runtime is `domains/dedicated-containers.md`; raw nodes are `dom
   split. Deleting still requires a stopped deployment, but `rm` now scales down for you:
   `rm dep_...` on a running deployment sets `0/0` and asks you to retry once `STOPPED`, and
   `rm ep_... --force` scales the endpoint's deployments to zero itself as part of teardown.
+- **To count ready GPUs, read `hardwareResources` — do not multiply by `readyReplicas`.**
+  On `tg endpoints get dep_... --json` (or the SDK/REST retrieve), each
+  `hardwareResources` entry has `readyUnits` (GPUs across all ready replicas for that
+  instance type) and `unitsPerReplica`. `readyUnits` already includes every ready replica.
+  An empty or missing array means unresolved or non-GPU hardware, not zero GPUs. To total
+  across every deployment on an endpoint, call
+  `GET /v2/projects/{project_id}/endpoints/{endpoint_id}/resources` (stopped deployments are
+  excluded; if any non-stopped deployment's hardware cannot be resolved, `resources` is empty
+  and `unavailableReason` explains why). See api-reference.md (Count Ready GPUs).
 - **To see which deployment/replica served a request, read the inference response headers.**
   The response *body*'s `model` field only echoes the endpoint string — identical for
   every deployment. The routing headers distinguish them: `x-cluster` is the per-deployment
@@ -157,8 +166,8 @@ only for the detail named in its row, and read just that section; each starts wi
 |---|---|---|---|
 | [scripts/dedicated-model-inference/deploy_model.py](scripts/dedicated-model-inference/deploy_model.py) | 298 | SDK path: deploy, poll to READY, infer on the dedicated base URL, scale, clean up | scripting the lifecycle in Python |
 | [scripts/dedicated-model-inference/upload_custom_model.py](scripts/dedicated-model-inference/upload_custom_model.py) | 158 | upload custom weights or a LoRA adapter, then deploy | serving your own weights |
-| [references/dedicated-model-inference/cli-reference.md](references/dedicated-model-inference/cli-reference.md) | 308 | every `tg endpoints` and `models` command and flag: deploy, get, update, rm, `ab`, `shadow`; what the CLI cannot do | a CLI flag or subcommand |
-| [references/dedicated-model-inference/api-reference.md](references/dedicated-model-inference/api-reference.md) | 574 | SDK and REST for endpoints and deployments: states, autoscaling and scaling metrics, stop/restart, routing, deletion, the metrics endpoint (`_rate5m` names, organization ID, request counts per endpoint or deployment), Events Feed | SDK calls, metrics, or the events feed |
+| [references/dedicated-model-inference/cli-reference.md](references/dedicated-model-inference/cli-reference.md) | 313 | every `tg endpoints` and `models` command and flag: deploy, get, update, rm, `ab`, `shadow`; `hardwareResources` on get `--json`; what the CLI cannot do | a CLI flag or subcommand |
+| [references/dedicated-model-inference/api-reference.md](references/dedicated-model-inference/api-reference.md) | 611 | SDK and REST for endpoints and deployments: states, ready GPU counts (`hardwareResources` / endpoint `resources`), autoscaling and scaling metrics, stop/restart, routing, deletion, the metrics endpoint (`_rate5m` names, organization ID, request counts per endpoint or deployment), Events Feed | SDK calls, metrics, ready GPUs, or the events feed |
 | [references/dedicated-model-inference/traffic-routing.md](references/dedicated-model-inference/traffic-routing.md) | 354 | how weights route, stickiness, observing routing via headers, gradual cutover, A/B tests, shadow experiments, confirming mirrored volume from metrics | traffic splits, A/B, or shadow |
 | [references/dedicated-model-inference/models-and-configs.md](references/dedicated-model-inference/models-and-configs.md) | 363 | choosing a model, deployment profiles, configs, hardware pricing, model and LoRA upload, upload troubleshooting | picking a profile or uploading weights |
 

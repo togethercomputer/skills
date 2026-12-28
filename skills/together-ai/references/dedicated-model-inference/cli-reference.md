@@ -123,12 +123,17 @@ tg endpoints get dep_abc123   # deployment detail (parent endpoint resolved auto
 
 # Machine-readable deployment state for polling loops
 tg endpoints get dep_abc123 --json | jq -r '.status.state'
+
+# Ready GPU counts (hardwareResources.readyUnits — do not multiply by readyReplicas)
+tg endpoints get dep_abc123 --json | jq '.hardwareResources'
 ```
 
 `get` accepts an endpoint **or** deployment ID. Re-running it is a quick way to poll a
 deployment as it comes up. Passing an ID with no subcommand (`tg endpoints ep_abc123`)
-runs `get`. For deployment lists with `filter`/`order_by`, use the SDK/API — see
-[api-reference.md](api-reference.md).
+runs `get`. Deployment `--json` includes `hardwareResources` (per-instance-type ready GPU
+counts); to total ready GPUs across every deployment on an endpoint, call the endpoint
+`resources` REST route — see [api-reference.md](api-reference.md) (Count Ready GPUs). For
+deployment lists with `filter`/`order_by`, use the SDK/API.
 
 ## endpoints update
 
