@@ -7,6 +7,7 @@
 - [Create an Endpoint](#create-an-endpoint)
 - [Create a Deployment](#create-a-deployment)
 - [Poll Deployment Status](#poll-deployment-status)
+- [Count Ready GPUs](#count-ready-gpus)
 - [Deployment States](#deployment-states)
 - [Autoscaling](#autoscaling)
 - [Scaling Metrics](#scaling-metrics)
@@ -172,6 +173,42 @@ print(d.status.state, d.status.message)
 | `status.readyReplicas` | Replicas actively serving. |
 | `status.message` | Human-readable explanation of the current stage or cause. |
 | `status.state` | See below. |
+| `hardwareResources` | Per-instance-type GPU counts for ready replicas. See [Count Ready GPUs](#count-ready-gpus). |
+
+## Count Ready GPUs
+
+To see how many GPUs a deployment's ready replicas hold, read the `hardwareResources` array
+on a deployment get (`tg endpoints get dep_abc123 --json`, or the SDK/REST retrieve). Each
+entry covers one instance type:
+
+| Field | Description |
+| --- | --- |
+| `hardware` | Instance type (e.g. `8xnvidia-b200-180gb`). Matches `name` from `/v2/public/inference-instance-types`. |
+| `readyUnits` | GPUs held by all ready replicas, across every instance each replica spans. `0` when none are ready. |
+| `unitsPerReplica` | GPUs in one replica (ready or not). Omitted when Together cannot resolve the replica's hardware. |
+
+`readyUnits` already counts every ready replica — do **not** multiply it by
+`status.readyReplicas`. To estimate hourly cost, divide `readyUnits` by the instance type's
+GPU count, then multiply by that type's hourly rate.
+
+The array lists GPUs only. It is empty or missing for non-GPU hardware, and also when
+Together cannot resolve the deployment's hardware — so an empty array does not mean the
+deployment holds no GPUs.
+
+Endpoint get and list responses include the same array on each entry of the endpoint's
+`deployments` array.
+
+To total ready GPUs across every deployment on an endpoint:
+
+```bash
+curl "https://api.together.ai/v2/projects/$PROJECT_ID/endpoints/ep_abc123/resources" \
+  -H "Authorization: Bearer $TOGETHER_API_KEY"
+```
+
+The response's `resources` array has one entry per GPU type (`type`, `identifier`,
+`readyUnits`). Stopped deployments do not count. If Together cannot resolve the hardware of
+one or more deployments that are not stopped, `resources` is empty instead of a partial
+total, and `unavailableReason` explains why.
 
 ## Deployment States
 
