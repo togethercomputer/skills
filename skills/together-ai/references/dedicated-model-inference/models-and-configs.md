@@ -334,7 +334,8 @@ filters on it; check it before attaching. Attachment status reports `adapter_val
 
 ## Download and delete models
 
-Download a model's or adapter's files back to your machine, or delete the record:
+Download a model's or adapter's files back to your machine, or delete the record.
+Deletion is permanent — a deleted model can't be restored.
 
 ```bash
 # Download files (--format hf lays them out as a HuggingFace snapshot)
@@ -346,6 +347,17 @@ tg models rm ml_abc123
 
 Note the delete command is `rm` (the earlier `delete` name is gone), and `update` can no
 longer change a record's base model.
+
+In the console, open the **My models** tab
+(https://api.together.ai/models?category=my-models). For one model, use **Model actions →
+Delete model**. To delete several at once, select their checkboxes and choose **Delete**. Use
+the **Created** filter (for example **Older than 60 days**) to find old models. The console
+deletes only models the current filters still show — a selected model filtered out of the list
+is not deleted.
+
+If delete fails because a deployment still references the model, stop and delete that
+deployment first (deletion order in `domains/dedicated-model-inference.md`), then retry
+`tg models rm`.
 
 ## Upload troubleshooting
 
@@ -361,3 +373,5 @@ longer change a record's base model.
 - **`401`/`403`** — check `TOGETHER_API_KEY`, HF token permissions, and presigned URL expiry.
 - **Doubled slug in the catalog** (`your-project/google/gemma...`) — the record was created
   with an org-prefixed name; delete and re-create with the bare name.
+- **Model delete fails with `the model is referenced by a live deployment`** — stop the
+  deployment, wait for `STOPPED`, delete the deployment, then `tg models rm <model_id>`.
