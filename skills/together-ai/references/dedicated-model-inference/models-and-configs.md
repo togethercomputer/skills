@@ -135,6 +135,23 @@ configs = client.models.configs.list(
 )
 ```
 
+To return only configs that match specific hardware or serving settings, pass selectors as
+query parameters on the [list configs API](https://docs.together.ai/reference/dmi/configs-list)
+(AND semantics — every selector must match):
+
+```bash
+curl -s -G -H "Authorization: Bearer $TOGETHER_API_KEY" \
+  "https://api.together.ai/v2/projects/$PROJECT_ID/configs" \
+  --data-urlencode "reference_model=projects/$BASE_MODEL_PROJECT_ID/models/ml_..." \
+  --data-urlencode "accelerator_type=nvidia-b200-180gb" \
+  --data-urlencode "optimization=throughput"
+```
+
+Set `reference_model` to the model's resource name (`referenceModel` on list responses). For
+`accelerator_type`, pass the GPU type (the part of an instance type name after the GPU count):
+`1xnvidia-b200-180gb` → `nvidia-b200-180gb`. No match returns an empty `data` list. Most models
+do not publish a `throughput` or `latency` config.
+
 Responses include the config `id` (`cr_...`), `referenceModel`, the owning `projectId` (use it
 when building the config resource name), and `selectors`:
 
@@ -144,6 +161,9 @@ when building the config resource name), and `selectors`:
 | `accelerator_count` | GPUs per replica. | `1`, `2`, `4`, `8` |
 | `optimization` | Serving profile. | `balanced`, `throughput`, `latency` |
 | `topology` | Model layout across GPUs. | `aggregated` |
+| `speculator_enabled` | Whether the config uses speculative decoding. | `true`, `false` |
+| `speculative_decoding_type` | Speculative decoding method when `speculator_enabled` is `true`. | `draft`, `mtp`, `lookahead`, `dflash` |
+| `draft_model_id` | Draft model ID when the config uses one. | `ml_...` |
 
 Picking a config:
 
@@ -155,7 +175,9 @@ Picking a config:
 Key properties:
 
 - **Configs are immutable.** New revisions get new `cr_...` IDs; a deployment pins the
-  revision you selected, so hardware and engine never change underneath it.
+  revision you selected, so hardware and engine never change underneath it. List responses
+  show only a config's current revision — list again before each new deployment instead of
+  reusing a saved `cr_...` ID.
 - **Hardware is fixed for a deployment's life.** To change hardware, create a new deployment
   with a different config and shift traffic over with weights and replica counts (see
   [traffic-routing.md](traffic-routing.md)).
