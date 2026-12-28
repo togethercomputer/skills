@@ -183,3 +183,10 @@ job = client.fine_tuning.create(
 Important: The `model` parameter (base template) should have a similar architecture, size, and
 sequence length to the `from_hf_model` for best results.
 
+**Generation config:** BYOM validates the checkpoint's `generation_config.json` with
+Transformers' strict rules. Training fails with `Generation config is invalid` when a sampling
+parameter such as `temperature`, `top_p`, `top_k`, or `min_p` is set to a non-default value
+without `"do_sample": true`. The error names the parameters that fail. Fix by adding
+`"do_sample": true` or removing the sampling parameters, push to Hugging Face, and start a new
+job.
+
