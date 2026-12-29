@@ -54,11 +54,14 @@ print(resp.choices[0].message.content)
   `response_format`; phase 2 sends `response_format` with no `tools`, after the tool results.
 - Prefer `json_schema` to looser JSON modes for machine-readable output. Streaming works with
   `response_format`: join the chunks, then parse the full string.
-- Reasoning: the trace arrives on `reasoning_content` for most models and on `reasoning` for a few
-  (Qwen3.6 Plus, Muse Glimmer 30B, as observed 2026-11-18). Read both, and when you send a prior
-  assistant turn back, return the trace unmodified under the key it came on. Thinking-by-default models spend
+- Reasoning: the trace arrives on `reasoning_content` for most models (including Kimi K3) and on
+  `reasoning` for a few (Qwen3.6 Plus, Muse Glimmer 30B, as observed 2026-11-18). Prefer
+  `reasoning_content`, then fall back to `reasoning`. When you send a prior assistant turn back,
+  return the trace unmodified under the key it came on. Thinking-by-default models spend
   `max_tokens` on the trace first, so give them headroom or the answer comes back empty. Use
-  reasoning models only when the task benefits; they cost more and are slower.
+  reasoning models only when the task benefits; they cost more and are slower. Some models fix
+  sampling server-side (Kimi K3 locks `temperature` at 1.0); omit those parameters rather than
+  lowering them for tool calling or "instant" mode.
 - Reasoning controls differ per model, and the API returns HTTP 200 for a control the model
   ignores. `reasoning={"enabled": False}` turns thinking off on some models, DeepSeek V4 Pro 0813
   needs `chat_template_kwargs={"enable_thinking": False}`, and GLM-5.3 and GPT-OSS cannot be
@@ -80,14 +83,14 @@ Open a file only for the detail its row names. References over 100 lines start w
 | [scripts/chat-completions/chat_basic.py](scripts/chat-completions/chat_basic.py) (.ts) | 76 | single call, streaming, multi-turn | you want a runnable starting point |
 | [scripts/chat-completions/tool_call_loop.py](scripts/chat-completions/tool_call_loop.py) (.ts) | 164 | multi-round tool loop with argument-error handling and the required-tool grounding check | building any agent or tool loop |
 | [scripts/chat-completions/structured_outputs.py](scripts/chat-completions/structured_outputs.py) (.ts) | 142 | `json_schema` and regex output | output must parse as JSON |
-| [scripts/chat-completions/reasoning_models.py](scripts/chat-completions/reasoning_models.py) (.ts) | 162 | reasoning field, effort levels, hybrid on/off toggles | using a reasoning model |
+| [scripts/chat-completions/reasoning_models.py](scripts/chat-completions/reasoning_models.py) (.ts) | 169 | reasoning field, effort levels, hybrid on/off toggles | using a reasoning model |
 | [scripts/chat-completions/async_parallel.py](scripts/chat-completions/async_parallel.py) | 50 | asyncio fan-out of independent requests | many requests and a user is waiting |
 | [scripts/chat-completions/debug_headers.py](scripts/chat-completions/debug_headers.py) (.ts) | 57 | raw response, rate-limit and routing headers | debugging latency, 429s, or routing |
 | [references/chat-completions/models.md](references/chat-completions/models.md) | 78 | model picks by use case, context lengths, vision and moderation models | choosing a model (verify it is live) |
 | [references/chat-completions/api-parameters.md](references/chat-completions/api-parameters.md) | 481 | every request parameter, message object, OpenAI-SDK compatibility, rate-limit tiers, HTTP status codes | a parameter or status code not covered above |
-| [references/chat-completions/function-calling-patterns.md](references/chat-completions/function-calling-patterns.md) | 841 | six calling patterns (parallel, multi-step, ...), `tool_choice`, tools plus structured output, best practices, supported models | a tool pattern the script does not show |
+| [references/chat-completions/function-calling-patterns.md](references/chat-completions/function-calling-patterns.md) | 843 | six calling patterns (parallel, multi-step, ...), `tool_choice`, tools plus structured output, best practices, supported models | a tool pattern the script does not show |
 | [references/chat-completions/structured-outputs.md](references/chat-completions/structured-outputs.md) | 541 | the three JSON modes, reasoning plus JSON, streaming JSON, troubleshooting | JSON output fails to parse or validate |
-| [references/chat-completions/reasoning-models.md](references/chat-completions/reasoning-models.md) | 552 | reasoning model table, measured per-model control matrix (off switches, `reasoning_effort`, trace field), effort levels, hybrid toggles, output format, token accounting | tuning reasoning depth or cost, or a reasoning setting that seems to do nothing |
+| [references/chat-completions/reasoning-models.md](references/chat-completions/reasoning-models.md) | 556 | reasoning model table, measured per-model control matrix (off switches, `reasoning_effort`, trace field), effort levels, hybrid toggles, output format, token accounting | tuning reasoning depth or cost, or a reasoning setting that seems to do nothing |
 
 ## Docs
 

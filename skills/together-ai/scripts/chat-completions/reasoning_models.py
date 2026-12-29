@@ -41,7 +41,10 @@ def reasoning_field_streaming() -> None:
             if not chunk.choices:  # final usage-only chunk
                 continue
             delta = chunk.choices[0].delta
-            trace = getattr(delta, "reasoning", None) or getattr(delta, "reasoning_content", None)
+            # K3 emits reasoning_content; other models use reasoning.
+            trace = getattr(delta, "reasoning_content", None) or getattr(
+                delta, "reasoning", None
+            )
             if trace:
                 reasoning_text += trace
             if hasattr(delta, "content") and delta.content:
@@ -60,7 +63,11 @@ def reasoning_field_non_streaming() -> None:
         messages=[{"role": "user", "content": "What is 15% of 240?"}],
     )
     message = response.choices[0].message
-    trace = getattr(message, "reasoning", None) or getattr(message, "reasoning_content", None) or ""
+    trace = (
+        getattr(message, "reasoning_content", None)
+        or getattr(message, "reasoning", None)
+        or ""
+    )
     print(f"Reasoning: {trace[:200]}...")
     print(f"Answer: {response.choices[0].message.content}")
     print()
@@ -117,13 +124,12 @@ def toggle_reasoning() -> None:
     """Enable/disable reasoning on hybrid models."""
     print("=== Toggle Reasoning (Kimi K3) ===")
 
-    # Reasoning enabled (thinking mode)
+    # Reasoning enabled (thinking mode). K3 fixes temperature at 1.0 — omit it.
     print("  [reasoning=True]")
     stream = client.chat.completions.create(
         model="moonshotai/Kimi-K3",
         messages=[{"role": "user", "content": "What is the capital of France?"}],
         reasoning={"enabled": True},
-        temperature=1.0,
         stream=True,
     )
 
@@ -134,7 +140,9 @@ def toggle_reasoning() -> None:
             if not chunk.choices:  # final usage-only chunk
                 continue
             delta = chunk.choices[0].delta
-            trace = getattr(delta, "reasoning", None) or getattr(delta, "reasoning_content", None)
+            trace = getattr(delta, "reasoning_content", None) or getattr(
+                delta, "reasoning", None
+            )
             if trace:
                 reasoning_text += trace
             if hasattr(delta, "content") and delta.content:
@@ -149,7 +157,6 @@ def toggle_reasoning() -> None:
         model="moonshotai/Kimi-K3",
         messages=[{"role": "user", "content": "What is the capital of France?"}],
         reasoning={"enabled": False},
-        temperature=0.6,
     )
     print(f"  Answer: {response.choices[0].message.content[:100]}")
 

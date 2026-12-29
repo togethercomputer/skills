@@ -269,11 +269,11 @@ for await (const chunk of stream) {
 ### Enabling/Disabling Reasoning (Python)
 
 ```python
+# K3 fixes temperature server-side — omit it.
 stream = client.chat.completions.create(
     model="moonshotai/Kimi-K3",
     messages=[{"role": "user", "content": "Which is bigger, 9.11 or 9.9?"}],
     reasoning={"enabled": True},
-    temperature=1.0,
     stream=True,
 )
 
@@ -281,7 +281,7 @@ for chunk in stream:
     if not chunk.choices:  # final usage-only chunk
         continue
     delta = chunk.choices[0].delta
-    trace = getattr(delta, "reasoning", None) or getattr(delta, "reasoning_content", None)
+    trace = getattr(delta, "reasoning_content", None) or getattr(delta, "reasoning", None)
     if trace:
         print(trace, end="", flush=True)
     if hasattr(delta, "content") and delta.content:
@@ -298,17 +298,17 @@ type ReasoningDelta = ChatCompletionChunk.Choice.Delta & {
   reasoning_content?: string;
 };
 
+// K3 fixes temperature server-side — omit it.
 const stream = await together.chat.completions.create({
   model: "moonshotai/Kimi-K3",
   messages: [{ role: "user", content: "Which is bigger, 9.11 or 9.9?" }],
   reasoning: { enabled: true },
-  temperature: 1.0,
   stream: true,
 } as any);
 
 for await (const chunk of stream) {
   const delta = chunk.choices[0]?.delta as ReasoningDelta;
-  const trace = delta?.reasoning ?? delta?.reasoning_content;
+  const trace = delta?.reasoning_content ?? delta?.reasoning;
   if (trace) process.stdout.write(trace);
   if (delta?.content) process.stdout.write(delta.content);
 }
