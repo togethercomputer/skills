@@ -14,31 +14,32 @@
 
 ## Full Model Table
 
-Serverless reasoning models as of 2026-10-07 (source:
-[Reasoning](https://docs.together.ai/docs/inference/chat/reasoning)). Kimi K2.x, GLM-5, DeepSeek-R1
-and its distillations, QwQ-32B, and DeepSeek V3.1 are no longer serverless; only some of them can
-run on dedicated endpoints (see the deprecations page). The trace arrives on
-`reasoning` or `reasoning_content` depending on the model (Kimi K3 uses `reasoning_content`), so
-read both.
+Serverless reasoning models from
+[Reasoning](https://docs.together.ai/docs/inference/chat/reasoning) (synced with mintlify-docs#2088).
+Kimi K2.x, GLM-5, DeepSeek-R1 and its distillations, QwQ-32B, and DeepSeek V3.1 are no longer
+serverless; only some of them can run on dedicated endpoints (see the deprecations page). The
+trace arrives on `reasoning` or `reasoning_content` depending on the model, so read both.
 
 | Model | API String | Type | Context | Tool Calling |
 |-------|-----------|------|---------|--------------|
+| MiniMax M3.1 Flash | `MiniMaxAI/MiniMax-M3.1-Flash` | Hybrid (on by default) | 1M | Yes |
+| GLM-5.2 | `zai-org/GLM-5.2` | Hybrid (on by default) | 1M | Yes |
+| GLM-5.3 | `zai-org/GLM-5.3` | Adjustable effort | 1M | Yes |
 | Kimi K3 | `moonshotai/Kimi-K3` | Hybrid (on by default) | 1M | Yes |
-| DeepSeek V4 Pro 0813 | `deepseek-ai/DeepSeek-V4-Pro-0813` | Hybrid (on by default) | 1M | Yes |
-| GLM-5.2 | `zai-org/GLM-5.2` | Hybrid (on by default) | 512K | Yes |
-| Qwen3.6 Plus | `Qwen/Qwen3.6-Plus` | Hybrid (on by default) | 1M | No |
 | Qwen3.5 9B | `Qwen/Qwen3.5-9B` | Hybrid (on by default) | 262K | Yes |
-| GPT-OSS 120B | `openai/gpt-oss-120b` | Adjustable effort | 128K | Yes |
+
+Other serverless models that still reason (for example `deepseek-ai/DeepSeek-V4-Pro-0813`,
+`deepseek-ai/DeepSeek-V4.1-Flash`, `openai/gpt-oss-120b`, `Qwen/Qwen3.6-Plus`,
+`meta-models/Muse-Glimmer-30B`, `zai-org/GLM-5.3-Flash`) are measured in the control matrix below
+even when they are not in the docs page table.
 
 **Type definitions:**
 - **Reasoning only**: Always produces reasoning tokens. Cannot be toggled off.
 - **Hybrid**: Supports both reasoning and non-reasoning modes via `reasoning={"enabled": True/False}`.
-- **Adjustable effort**: Supports `reasoning_effort` parameter (`"low"`, `"medium"`, `"high"`).
+- **Adjustable effort**: Supports `reasoning_effort`. Accepted levels [vary by model](#reasoning-effort-levels).
 
 The types are the documented ones. What each model did with each control when measured is in the
-next section, and it does not always match the type. Checked 2026-11-18: `MiniMaxAI/MiniMax-M3`
-is no longer in the serverless model list, so its row is gone from the table above.
-`MiniMaxAI/MiniMax-M3.1-Flash` is in the list and is measured below.
+next section, and it does not always match the type.
 
 ## Reasoning Controls by Model
 
@@ -88,8 +89,10 @@ What the measurements say:
   not be compared.
 - **`reasoning_effort: "none"`** turned reasoning off on Qwen3.5 9B, Qwen3.6 Plus, Kimi K3,
   DeepSeek V4.1 Flash, and GLM-5.2. GLM-5.3 rejected it with HTTP 400
-  `reasoning_effort_not_allowed` ("only low, high or max is allowed for this model"). The other
-  five accepted it and kept reasoning.
+  `reasoning_effort_not_allowed`. Current docs list GLM-5.3 levels as `"low"`, `"medium"`,
+  `"high"`, `"max"` (see [Reasoning Effort Levels](#reasoning-effort-levels)); Kimi K3 accepted
+  `"none"` without error in this measurement, so validate levels in your own code. The other
+  five accepted `"none"` and kept reasoning.
 - **Reasoning off cost accuracy on this prompt.** With reasoning on, all 72 answers that completed
   were correct. With it off, 15 of 23 were. Check accuracy before you ship an off switch.
 - **Budget for the trace.** With no control set, Qwen3.5 9B, GLM-5.2, and Muse Glimmer 30B spent
@@ -101,13 +104,21 @@ What the measurements say:
 
 ## Reasoning Effort Levels
 
-GPT-OSS models support `reasoning_effort` to control reasoning depth:
+`reasoning_effort` controls how much computation a model spends on reasoning. Accepted levels
+vary by model (source: [Reasoning effort](https://docs.together.ai/docs/inference/chat/reasoning#reasoning-effort)):
 
-| Level | Behavior | Best For |
-|-------|----------|----------|
-| `"low"` | Minimal thinking, fast | Simple factual questions |
-| `"medium"` | Balanced (recommended default) | Most tasks |
-| `"high"` | Extensive thinking, thorough | Complex math, code, logic proofs |
+| Model | API string | Levels |
+|-------|-----------|--------|
+| GLM-5.3 | `zai-org/GLM-5.3` | `"low"`, `"medium"`, `"high"`, `"max"` |
+| Kimi K3 | `moonshotai/Kimi-K3` | `"low"`, `"high"`, `"max"` (the default) |
+
+Use a low level for short, high-volume calls and the highest level for hard planning and
+multi-step problems. At the highest level, set `max_tokens` generously: the reasoning trace and
+the answer share the same completion budget. GLM-5.3 rejects an unsupported level with HTTP 400;
+Kimi K3 accepts one without an error, so validate the value in your own code.
+
+GPT-OSS models also take `reasoning_effort` (`"low"`, `"medium"`, `"high"` in practice). Prefer
+the per-model table above when the docs list the model there.
 
 ### Python
 
@@ -117,11 +128,15 @@ from together import Together
 client = Together()
 
 stream = client.chat.completions.create(
-    model="openai/gpt-oss-120b",
-    messages=[{"role": "user", "content": "Prove the infinitude of primes"}],
-    temperature=1.0,
-    top_p=1.0,
-    reasoning_effort="high",
+    model="zai-org/GLM-5.3",
+    messages=[{
+        "role": "user",
+        "content": (
+            "Solve: If all roses are flowers and some flowers are red, "
+            "can we conclude that some roses are red?"
+        ),
+    }],
+    reasoning_effort="medium",
     stream=True,
 )
 
@@ -138,11 +153,14 @@ import Together from "together-ai";
 const together = new Together();
 
 const stream = await together.chat.completions.create({
-  model: "openai/gpt-oss-120b",
-  messages: [{ role: "user", content: "Prove the infinitude of primes" }],
-  temperature: 1.0,
-  top_p: 1.0,
-  reasoning_effort: "high",
+  model: "zai-org/GLM-5.3",
+  messages: [{
+    role: "user",
+    content:
+      "Solve: If all roses are flowers and some flowers are red, " +
+      "can we conclude that some roses are red?",
+  }],
+  reasoning_effort: "medium",
   stream: true,
 });
 
@@ -158,12 +176,12 @@ curl -X POST "https://api.together.xyz/v1/chat/completions" \
   -H "Authorization: Bearer $TOGETHER_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "openai/gpt-oss-120b",
+    "model": "zai-org/GLM-5.3",
     "messages": [
-      {"role": "user", "content": "Prove the infinitude of primes"}
+      {"role": "user", "content": "Solve: If all roses are flowers and some flowers are red, can we conclude that some roses are red?"}
     ],
-    "temperature": 1.0,
-    "reasoning_effort": "high"
+    "reasoning_effort": "medium",
+    "stream": true
   }'
 ```
 
@@ -536,17 +554,24 @@ if (completion?.choices?.[0]?.message?.content) {
 - Strong performance on math, code, and agentic tool use
 - Avoid micromanaging reasoning steps -- let the model determine methodology
 
-### Kimi K3
-- Temperature 1.0 for thinking mode, 0.6 for instant mode
-- Supports both reasoning and non-reasoning modes
-- Excels at multi-turn tool calling with reasoning interleaved
+### GLM-5.3
+- Adjustable effort: `"low"`, `"medium"`, `"high"`, `"max"`
+- Rejects an unsupported `reasoning_effort` with HTTP 400
+- Cannot be turned off with `reasoning={"enabled": False}` (measured 2026-11-18)
+- At `"max"`, set `max_tokens` generously (trace and answer share the budget)
 
-### GLM-5
-- Thinking is enabled by default
+### GLM-5.2
+- Thinking is enabled by default; toggle with `reasoning={"enabled": True/False}`
 - Supports Preserved Thinking: set `"clear_thinking": false` in `chat_template_kwargs`
 - Preserved Thinking retains reasoning across turns for better agentic workflows
 
+### Kimi K3
+- Hybrid: toggle with `reasoning={"enabled": True/False}`
+- Effort levels: `"low"`, `"high"`, `"max"` (default); accepts an unsupported level without error
+- Temperature 1.0 for thinking mode, 0.6 for instant mode
+- Excels at multi-turn tool calling with reasoning interleaved
+
 ### GPT-OSS
-- Use `reasoning_effort` to control depth
+- Use `reasoning_effort` to control depth (`"low"`, `"medium"`, `"high"`)
 - Set `max_tokens` to ~30,000 with `reasoning_effort="high"`
 - Build Tier 1+ required

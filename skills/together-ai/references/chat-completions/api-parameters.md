@@ -227,7 +227,7 @@ const response = await together.chat.completions.create({
 
 | Parameter | Type | Values | Description |
 |-----------|------|--------|-------------|
-| `reasoning_effort` | string | `"low"`, `"medium"`, `"high"` | Control reasoning depth (GPT-OSS only) |
+| `reasoning_effort` | string | Varies by model | Control reasoning depth. GLM-5.3: `"low"`/`"medium"`/`"high"`/`"max"`. Kimi K3: `"low"`/`"high"`/`"max"` (default). GPT-OSS: `"low"`/`"medium"`/`"high"`. See [reasoning-models.md](reasoning-models.md#reasoning-effort-levels). |
 | `reasoning` | object | `{"enabled": true/false}` | Toggle reasoning for hybrid models |
 | `chat_template_kwargs` | object | `{"thinking": true}` | Alternative reasoning toggle |
 
@@ -235,10 +235,8 @@ const response = await together.chat.completions.create({
 
 ```python
 stream = client.chat.completions.create(
-    model="openai/gpt-oss-120b",
+    model="zai-org/GLM-5.3",
     messages=[{"role": "user", "content": "Prove the infinitude of primes"}],
-    temperature=1.0,
-    top_p=1.0,
     reasoning_effort="medium",
     stream=True,
 )
@@ -253,10 +251,8 @@ for chunk in stream:
 
 ```typescript
 const stream = await together.chat.completions.create({
-  model: "openai/gpt-oss-120b",
+  model: "zai-org/GLM-5.3",
   messages: [{ role: "user", content: "Prove the infinitude of primes" }],
-  temperature: 1.0,
-  top_p: 1.0,
   reasoning_effort: "medium",
   stream: true,
 });
@@ -358,6 +354,11 @@ response = client.chat.completions.create(
 )
 print(response.choices[0].message.content)
 ```
+
+`reasoning_effort` works on the models that support it; accepted levels vary by model (see
+[Reasoning](#reasoning) and
+[reasoning-models.md](reasoning-models.md#reasoning-effort-levels)). Together-only controls such
+as `reasoning={"enabled": ...}` and `chat_template_kwargs` are not part of OpenAI's API surface.
 
 Use the native Together SDK when you need Together-only helpers such as `.with_raw_response`,
 typed reasoning fields, or other platform-specific workflows already covered by this skill.
