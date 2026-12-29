@@ -23,15 +23,22 @@ tg models public --modality text --search qwen
 ```python
 models = client.models.list_supported(product="PRODUCT_DEDICATED")
 for m in models.data:
-    print(m.id, m.name)
+    print(m.id, m.base_model_id, m.name)
 
 model = client.models.retrieve_supported("arch_abc123")
 ```
 
-Catalog entries are architectures (`arch_...`) with a catalog-controlled Hugging Face `name`
-(e.g. `Qwen/...`), a `displayName`, a `displayType` badge (`chat`, `language`, `code`,
-`image`, `embedding`, `rerank`, `moderation`, `audio`, `video`, `transcribe`), and
-`deploymentProfiles`.
+Catalog entries are architectures with these identity fields:
+
+| Field | Description |
+| --- | --- |
+| `id` | Architecture UID (`arch_...`). Pass to `retrieve_supported`. The catalog also accepts the architecture slug. |
+| `baseModelId` (`base_model_id` in the SDK) | Base model ID (`ml_...`). Pass this as `base_model_id` when you upload a custom model or LoRA adapter. Empty when no base model is linked. **Do not** use the architecture's `id` (`arch_...`) for uploads. |
+| `name` | Catalog-controlled Hugging Face model ID (e.g. `Qwen/...`). |
+| `displayName` | Catalog-controlled human-readable display name. |
+
+Each entry also has a `displayType` badge (`chat`, `language`, `code`, `image`, `embedding`,
+`rerank`, `moderation`, `audio`, `video`, `transcribe`) and `deploymentProfiles`.
 
 Models in **your project** (uploads, fine-tunes) are listed separately:
 
@@ -144,6 +151,7 @@ when building the config resource name), and `selectors`:
 | `accelerator_count` | GPUs per replica. | `1`, `2`, `4`, `8` |
 | `optimization` | Serving profile. | `balanced`, `throughput`, `latency` |
 | `topology` | Model layout across GPUs. | `aggregated` |
+| `adapter_mode` | Whether deployments on this profile serve attached LoRA adapters. | `disabled`, `dynamic`, `fixed` |
 
 Picking a config:
 
@@ -229,10 +237,11 @@ model visible to your whole organization, Public to anyone.
 
 ### Step 1 — Register the model record
 
-Every custom model references a supported base model via `base_model_id`. **Name it bare**
-(`gemma-4-31b-it`), not org-prefixed (`google/gemma-4-31b-it`) — the platform prepends your
-project slug, an org prefix produces a doubled slug, and a doubled name can't be renamed
-(delete and re-upload is the only fix).
+Every custom model references a supported base model via `base_model_id`. Copy that value from
+the architecture's `baseModelId` (`ml_...`) in the supported-models catalog — not its `id`
+(`arch_...`). **Name the record bare** (`gemma-4-31b-it`), not org-prefixed
+(`google/gemma-4-31b-it`) — the platform prepends your project slug, an org prefix produces a
+doubled slug, and a doubled name can't be renamed (delete and re-upload is the only fix).
 
 ```bash
 tg models create gemma-4-31b-it --base-model ml_CbJNwQC2ZqCU2iFT3mrCh
@@ -298,7 +307,8 @@ Same flow as a custom model, except the record is created with `--type adapter`
 Adapter-specific requirements:
 
 - The adapter directory must contain `adapter_config.json` and `adapter_model.safetensors`.
-- The adapter must target a supported base model (set via `base_model_id` on the record).
+- The adapter must target a supported base model: set `base_model_id` to that architecture's
+  `baseModelId` (`ml_...`), not its `id` (`arch_...`).
 - Adapter versioning isn't supported — re-upload under a new name.
 
 ```bash
@@ -352,7 +362,8 @@ longer change a record's base model.
 - **"Model not found" during upload** — create the record first (`models create`) and pass
   the returned `ml_...` ID to the upload.
 - **`base_model_id is required`** — every custom model/adapter must reference a supported
-  base model; get the ID from `tg models public`.
+  base model; copy `baseModelId` (`ml_...`) from `tg models public` / `list_supported`, not
+  the architecture `id` (`arch_...`).
 - **"Model name already exists"** — names are unique; pick a new one (no versioning).
 - **Missing required files** — adapters need both `adapter_config.json` and
   `adapter_model.safetensors` at the source root.

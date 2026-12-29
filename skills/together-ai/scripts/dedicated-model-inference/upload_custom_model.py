@@ -124,7 +124,11 @@ def main() -> int:
 
     p = sub.add_parser("create", help="Register a model/adapter record")
     p.add_argument("--name", required=True, help="Bare name, no org prefix")
-    p.add_argument("--base-model", required=True, help="Supported base model ID (ml_...)")
+    p.add_argument(
+        "--base-model",
+        required=True,
+        help="Architecture baseModelId (ml_...), not the catalog arch_ id",
+    )
     p.add_argument("--description", default=None)
     p.add_argument("--adapter", action="store_true", help="Register a LoRA adapter instead of a full model")
 
