@@ -91,21 +91,22 @@ def think_tags_example() -> None:
 
 
 def reasoning_effort_example() -> None:
-    """Control reasoning depth with reasoning_effort (GPT-OSS)."""
-    print("=== Reasoning Effort (GPT-OSS) ===")
-    for effort in ["low", "medium", "high"]:
+    """Control reasoning depth with reasoning_effort (levels vary by model).
+
+    GLM-5.3 accepts low/medium/high/max and rejects unsupported values with HTTP 400.
+    """
+    print("=== Reasoning Effort (GLM-5.3) ===")
+    for effort in ["low", "medium", "high", "max"]:
         stream = client.chat.completions.create(
-            model="openai/gpt-oss-120b",
+            model="zai-org/GLM-5.3",
             messages=[{"role": "user", "content": "Is 17 a prime number?"}],
-            temperature=1.0,
-            top_p=1.0,
             reasoning_effort=effort,
             stream=True,
         )
 
         content = ""
         for chunk in stream:
-            if not chunk.choices:  # GPT-OSS ends every stream with a usage-only chunk
+            if not chunk.choices:  # final usage-only chunk
                 continue
             content += chunk.choices[0].delta.content or ""
 
