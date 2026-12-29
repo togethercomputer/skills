@@ -94,7 +94,9 @@ your own Docker runtime is `domains/dedicated-containers.md`; raw nodes are `dom
   `Together(project_id=...)`) once. With a project API key, `client.whoami().project.id` returns it.
   The SDK also takes models/configs as resource names (`projects/{p}/models/{ml}`,
   `projects/{p}/configs/{cr}`), while the CLI takes bare IDs. Use the config's own `projectId`
-  (often a platform project) when building its resource name.
+  (often a platform project) when building its resource name. For CLI deploy of a project-owned
+  `ml_...` (custom upload or fine-tune), pass `--project` or set `TOGETHER_PROJECT_ID` even for
+  the default project — otherwise the CLI looks the ID up in the public catalog.
 - **Traffic weights are relative capacity, not percentages.** Share = weight × ready replicas.
   Prefer shifting traffic by changing replica counts; keep weights stable.
 - **Scale-to-zero is all-or-nothing:** `min_replicas: 0` with a positive `max_replicas` is
@@ -157,10 +159,10 @@ only for the detail named in its row, and read just that section; each starts wi
 |---|---|---|---|
 | [scripts/dedicated-model-inference/deploy_model.py](scripts/dedicated-model-inference/deploy_model.py) | 298 | SDK path: deploy, poll to READY, infer on the dedicated base URL, scale, clean up | scripting the lifecycle in Python |
 | [scripts/dedicated-model-inference/upload_custom_model.py](scripts/dedicated-model-inference/upload_custom_model.py) | 158 | upload custom weights or a LoRA adapter, then deploy | serving your own weights |
-| [references/dedicated-model-inference/cli-reference.md](references/dedicated-model-inference/cli-reference.md) | 308 | every `tg endpoints` and `models` command and flag: deploy, get, update, rm, `ab`, `shadow`; what the CLI cannot do | a CLI flag or subcommand |
+| [references/dedicated-model-inference/cli-reference.md](references/dedicated-model-inference/cli-reference.md) | 313 | every `tg endpoints` and `models` command and flag: deploy, get, update, rm, `ab`, `shadow`; project-owned `ml_...` needs `--project`; what the CLI cannot do | a CLI flag or subcommand |
 | [references/dedicated-model-inference/api-reference.md](references/dedicated-model-inference/api-reference.md) | 574 | SDK and REST for endpoints and deployments: states, autoscaling and scaling metrics, stop/restart, routing, deletion, the metrics endpoint (`_rate5m` names, organization ID, request counts per endpoint or deployment), Events Feed | SDK calls, metrics, or the events feed |
 | [references/dedicated-model-inference/traffic-routing.md](references/dedicated-model-inference/traffic-routing.md) | 354 | how weights route, stickiness, observing routing via headers, gradual cutover, A/B tests, shadow experiments, confirming mirrored volume from metrics | traffic splits, A/B, or shadow |
-| [references/dedicated-model-inference/models-and-configs.md](references/dedicated-model-inference/models-and-configs.md) | 363 | choosing a model, deployment profiles, configs, hardware pricing, model and LoRA upload, upload troubleshooting | picking a profile or uploading weights |
+| [references/dedicated-model-inference/models-and-configs.md](references/dedicated-model-inference/models-and-configs.md) | 369 | choosing a model, deployment profiles, configs, hardware pricing, model and LoRA upload (`--project` on custom deploy), upload troubleshooting | picking a profile or uploading weights |
 
 ## Docs
 
