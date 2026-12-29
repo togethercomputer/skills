@@ -20,6 +20,10 @@ tokens. Serving the result is `domains/dedicated-model-inference.md`.
 
 - Use the method-specific script; each method has its own data format and parameters.
 - Parameterize dataset paths, model IDs, and suffixes instead of hardcoding a demo dataset.
+- Keep a local copy of every training file. Fine-tuning and calibration files are deleted 90 days
+  after their last use (upload, download, preview, or a fine-tuning/FP4 job). A deleted file's
+  contents are gone; upload again and use the new file ID. See
+  [data-formats.md](references/fine-tuning/data-formats.md#file-retention).
 
 ## Open next
 
@@ -30,7 +34,7 @@ tokens. Serving the result is `domains/dedicated-model-inference.md`.
 | [scripts/fine-tuning/function_calling_finetune.py](scripts/fine-tuning/function_calling_finetune.py) | 393 | tool-call training data and job | tuning tool use |
 | [scripts/fine-tuning/reasoning_finetune.py](scripts/fine-tuning/reasoning_finetune.py) | 365 | reasoning-trace data and job | tuning reasoning |
 | [scripts/fine-tuning/vlm_finetune.py](scripts/fine-tuning/vlm_finetune.py) | 312 | image-text data and VLM job | vision-language tuning |
-| [references/fine-tuning/data-formats.md](references/fine-tuning/data-formats.md) | 368 | every dataset format (conversational, instruction, DPO, reasoning, tools, VLM), loss masking, sample weights, validation | preparing or debugging a dataset |
+| [references/fine-tuning/data-formats.md](references/fine-tuning/data-formats.md) | 386 | every dataset format (conversational, instruction, DPO, reasoning, tools, VLM), loss masking, sample weights, validation, 90-day file retention and `file_deleted` errors | preparing or debugging a dataset |
 | [references/fine-tuning/supported-models.md](references/fine-tuning/supported-models.md) | 185 | models per method, recommended starting models, BYOM | choosing a base model |
 | [references/fine-tuning/deployment.md](references/fine-tuning/deployment.md) | 318 | deploying on dedicated model inference (CLI and SDK) or downloading weights, training parameters, monitoring, continued fine-tuning, pricing | tuning hyperparameters or deploying the result |
 
