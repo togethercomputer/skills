@@ -553,6 +553,11 @@ what each deployment received without reading headers, including a shadow target
 
 ## Troubleshooting
 
+- **HTTP 400 `unknown field "..."` on a management API request** — the JSON body or query
+  string includes a key the API does not define. Remove or move the named field and retry. For
+  example, an endpoint create/update no longer takes `inactive_timeout`; set it on the
+  deployment as `inactiveTimeout` / `inactive_timeout` (see [Stop / Restart](#stop--restart)).
+  Known fields accept both camelCase and snake_case spellings.
 - **HTTP 400 `endpoint_not_configured` on a `READY` deployment** — the deployment isn't in the
   traffic split with a non-zero weight, or it has zero ready replicas.
 - **HTTP 409 `endpoint_not_ready` on an inference request** — no deployment on the endpoint is
