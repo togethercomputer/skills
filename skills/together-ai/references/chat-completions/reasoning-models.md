@@ -193,14 +193,13 @@ from together import Together
 
 client = Together()
 
+# K3 fixes temperature/top_p server-side — omit them.
 stream = client.chat.completions.create(
     model="moonshotai/Kimi-K3",
     messages=[
         {"role": "user", "content": "Which number is bigger, 9.11 or 9.9? Think carefully."},
     ],
     reasoning={"enabled": True},
-    temperature=1.0,
-    top_p=0.95,
     stream=True,
 )
 
@@ -208,7 +207,8 @@ for chunk in stream:
     if not chunk.choices:  # final usage-only chunk
         continue
     delta = chunk.choices[0].delta
-    trace = getattr(delta, "reasoning", None) or getattr(delta, "reasoning_content", None)
+    # K3 emits reasoning_content; other models use reasoning.
+    trace = getattr(delta, "reasoning_content", None) or getattr(delta, "reasoning", None)
     if trace:
         print(trace, end="", flush=True)
     if hasattr(delta, "content") and delta.content:
@@ -235,6 +235,7 @@ type ReasoningDelta = ChatCompletionChunk.Choice.Delta & {
   reasoning_content?: string;
 };
 
+// K3 fixes temperature/top_p server-side — omit them.
 const params: ReasoningParams = {
   model: "moonshotai/Kimi-K3",
   messages: [
@@ -244,8 +245,6 @@ const params: ReasoningParams = {
     },
   ],
   reasoning: { enabled: true },
-  temperature: 1.0,
-  top_p: 0.95,
   stream: true,
 };
 
@@ -253,7 +252,7 @@ const stream = await together.chat.completions.create(params);
 
 for await (const chunk of stream) {
   const delta = chunk.choices[0]?.delta as ReasoningDelta;
-  const trace = delta?.reasoning ?? delta?.reasoning_content;
+  const trace = delta?.reasoning_content ?? delta?.reasoning;
   if (trace) process.stdout.write(trace);
   if (delta?.content) process.stdout.write(delta.content);
 }
@@ -266,7 +265,6 @@ response = client.chat.completions.create(
     model="moonshotai/Kimi-K3",
     messages=[{"role": "user", "content": "What is the capital of France?"}],
     reasoning={"enabled": False},
-    temperature=0.6,
 )
 print(response.choices[0].message.content)
 ```
@@ -339,7 +337,10 @@ response = client.chat.completions.create(
     messages=[{"role": "user", "content": "Say test 10 times"}],
 )
 message = response.choices[0].message
-print("Reasoning:", getattr(message, "reasoning", None) or getattr(message, "reasoning_content", None))
+print(
+    "Reasoning:",
+    getattr(message, "reasoning_content", None) or getattr(message, "reasoning", None),
+)
 print("Answer:", response.choices[0].message.content)
 ```
 
@@ -352,7 +353,7 @@ const response = await together.chat.completions.create({
 } as any);
 
 const message = response.choices[0].message as any;
-console.log("Reasoning:", message.reasoning ?? message.reasoning_content);
+console.log("Reasoning:", message.reasoning_content ?? message.reasoning);
 console.log("Answer:", response.choices[0].message.content);
 ```
 
@@ -368,7 +369,9 @@ stream = client.chat.completions.create(
 for chunk in stream:
     if chunk.choices:
         delta = chunk.choices[0].delta
-        trace = getattr(delta, "reasoning", None) or getattr(delta, "reasoning_content", None)
+        trace = getattr(delta, "reasoning_content", None) or getattr(
+            delta, "reasoning", None
+        )
         if trace:
             print(trace, end="", flush=True)
         if hasattr(delta, "content") and delta.content:
@@ -392,7 +395,7 @@ for await (const chunk of stream) {
     reasoning?: string;
     reasoning_content?: string;
   };
-  const trace = delta?.reasoning ?? delta?.reasoning_content;
+  const trace = delta?.reasoning_content ?? delta?.reasoning;
   if (trace) process.stdout.write(trace);
   if (delta?.content) process.stdout.write(delta.content);
 }
@@ -537,7 +540,8 @@ if (completion?.choices?.[0]?.message?.content) {
 - Avoid micromanaging reasoning steps -- let the model determine methodology
 
 ### Kimi K3
-- Temperature 1.0 for thinking mode, 0.6 for instant mode
+- Most sampling parameters are fixed server-side (`temperature` at 1.0; omit them)
+- Trace field is `reasoning_content` (read `reasoning` as a fallback for other models)
 - Supports both reasoning and non-reasoning modes
 - Excels at multi-turn tool calling with reasoning interleaved
 

@@ -50,7 +50,8 @@ async function reasoningFieldStreaming(): Promise<void> {
 
   for await (const chunk of stream) {
     const delta = chunk.choices[0]?.delta as ReasoningDelta;
-    const trace = delta?.reasoning ?? delta?.reasoning_content;
+    // K3 emits reasoning_content; other models use reasoning.
+    const trace = delta?.reasoning_content ?? delta?.reasoning;
     if (trace) reasoningText += trace;
     if (delta?.content) contentText += delta.content;
   }
@@ -108,7 +109,7 @@ async function reasoningEffortExample(): Promise<void> {
 async function toggleReasoning(): Promise<void> {
   console.log("=== Toggle Reasoning (Kimi K3) ===");
 
-  // Reasoning enabled (thinking mode)
+  // Reasoning enabled (thinking mode). K3 fixes temperature at 1.0 — omit it.
   console.log("  [reasoning=true]");
   const enabledParams: ReasoningParams = {
     model: "moonshotai/Kimi-K3",
@@ -116,7 +117,6 @@ async function toggleReasoning(): Promise<void> {
       { role: "user", content: "What is the capital of France?" },
     ],
     reasoning: { enabled: true },
-    temperature: 1.0,
     stream: true,
   };
 
@@ -126,7 +126,7 @@ async function toggleReasoning(): Promise<void> {
   let contentText = "";
   for await (const chunk of stream) {
     const delta = chunk.choices[0]?.delta as ReasoningDelta;
-    const trace = delta?.reasoning ?? delta?.reasoning_content;
+    const trace = delta?.reasoning_content ?? delta?.reasoning;
     if (trace) reasoningText += trace;
     if (delta?.content) contentText += delta.content;
   }
@@ -142,7 +142,6 @@ async function toggleReasoning(): Promise<void> {
       { role: "user", content: "What is the capital of France?" },
     ] as ChatCompletionMessageParam[],
     reasoning: { enabled: false },
-    temperature: 0.6,
   };
 
   const response = await client.chat.completions.create(disabledParams);

@@ -811,7 +811,9 @@ tool-calling turn). Build the loop defensively:
 ### Tune for reliable calls
 
 - Lower the temperature (e.g. `0`) to make tool selection and argument generation more
-  deterministic. Raise it only when more varied behavior is needed.
+  deterministic. Raise it only when more varied behavior is needed. Some models fix
+  temperature server-side — for example Kimi K3 locks it at `1.0` — so this setting has no
+  effect on them.
 - Stream when latency matters: tool calls stream incrementally through `delta.tool_calls`.
 - Watch the token budget: tool descriptions and schemas count toward input tokens. Tighten or
   split the tool set if you approach the limit.
