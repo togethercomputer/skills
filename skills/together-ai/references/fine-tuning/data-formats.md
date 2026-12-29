@@ -14,6 +14,7 @@
 - [Loss Masking](#loss-masking)
 - [Sample Weights](#sample-weights)
 - [Data Validation](#data-validation)
+- [File Retention](#file-retention)
 - [Converting Image URLs to Base64](#converting-image-urls-to-base64)
 
 
@@ -354,6 +355,23 @@ together files retrieve <FILE-ID>
 together files list
 together files download <FILE-ID>
 ```
+
+## File Retention
+
+Fine-tuning and calibration files are deleted 90 days after they were last used. A file counts as
+used when it is uploaded, downloaded, previewed, or used by a fine-tuning or FP4 job. Keep a local
+copy; a deleted file's contents are gone.
+
+Deleting a file (or automatic retention) removes its contents. `tg files retrieve` and
+`client.files.retrieve` still return its metadata (ID, filename, deletion date), but the file no
+longer appears in the default list. The API lists deleted files only with `include_deleted=true`.
+Idempotent: deleting an already-deleted file succeeds.
+
+| Symptom | Cause / fix |
+|---|---|
+| Job create, price estimate, or preview returns HTTP `400` (`file_deleted`) | Training or validation file was deleted. The error names the file and deletion date. Upload again and pass the new file ID. |
+| Download returns HTTP `410` (`file_deleted`) | Contents are gone. Upload again from the local copy. |
+| Error mentions "was not used within the file retention period" | 90-day unused retention. Upload again and use the new file ID. |
 
 ## Converting Image URLs to Base64
 
