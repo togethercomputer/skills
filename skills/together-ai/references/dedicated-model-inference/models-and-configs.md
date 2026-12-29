@@ -285,10 +285,16 @@ Poll `status` until `REMOTE_UPLOAD_STATUS_SUCCEEDED`.
 
 ### Step 4 — Deploy
 
-Same as any model — list your project's configs for it and deploy:
+Same as any model — list your project's configs for it and deploy. Pass `--project` with
+your project ID from `tg whoami`, or set `TOGETHER_PROJECT_ID`, even for your default
+project. Without either, the CLI looks up the model ID in the public catalog instead of
+your project:
 
 ```bash
-tg endpoints deploy ml_abc123 --endpoint my-custom-model --config cr_abc123
+tg endpoints deploy ml_abc123 \
+  --endpoint my-custom-model \
+  --config cr_abc123 \
+  --project your_project_id
 ```
 
 ## Upload a LoRA adapter

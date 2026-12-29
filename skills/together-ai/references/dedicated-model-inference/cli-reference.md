@@ -27,6 +27,11 @@ tg --version                      # check (this skill targets 3.x); upgrade with
 uses the project associated with your API key, overridable with the `TOGETHER_PROJECT_ID` env
 var or `--project` on any command. Every command accepts `--json` for machine-readable output.
 
+**Deploying a project-owned model ID (`ml_...`).** Pass `--project` or set
+`TOGETHER_PROJECT_ID` even for your default project. Without either, `tg endpoints deploy`
+resolves the model ID against the public catalog instead of your project — custom uploads and
+fine-tunes then fail as "not found". Public catalog **names** (`Qwen/...`) do not need this.
+
 **Scripting / non-interactive use (agents, CI, piped stdin).** Mutating commands such as
 `deploy` print a confirmation preview and prompt before acting; with no TTY they can't read the
 prompt and fail. Pass `--non-interactive` to skip the prompt. In that mode project inference
