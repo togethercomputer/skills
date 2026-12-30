@@ -43,7 +43,7 @@ async function jsonSchemaExample(): Promise<void> {
       },
       { role: "user", content: transcript },
     ],
-    model: "openai/gpt-oss-120b",
+    model: "zai-org/GLM-5.3-Flash",
     response_format: {
       type: "json_schema",
       json_schema: {
@@ -65,7 +65,7 @@ async function jsonObjectExample(): Promise<void> {
   console.log("=== json_object (simple) ===");
 
   const response = await client.chat.completions.create({
-    model: "openai/gpt-oss-120b",
+    model: "zai-org/GLM-5.3-Flash",
     messages: [
       { role: "system", content: "Respond in JSON with keys: name, age, city, hobby" },
       { role: "user", content: "Make up a character for a story" },
@@ -87,7 +87,8 @@ async function regexExample(): Promise<void> {
   // The current TS SDK types do not yet expose regex response_format.
   const response = await client.chat.completions.create(
     {
-      model: "meta-llama/Llama-3.3-70B-Instruct-Turbo",
+      model: "Qwen/Qwen3.5-9B",
+      reasoning: { enabled: false }, // reasons by default; keep the 10 tokens for the label
       temperature: 0.2,
       max_tokens: 10,
       messages: [
@@ -126,7 +127,7 @@ async function reasoningJsonExample(): Promise<void> {
   const jsonSchema = z.toJSONSchema(mathReasoningSchema);
 
   const completion = await client.chat.completions.create({
-    model: "deepseek-ai/DeepSeek-V4-Pro-0813",
+    model: "deepseek-ai/DeepSeek-V4.1-Flash-1017",
     messages: [
       {
         role: "system",

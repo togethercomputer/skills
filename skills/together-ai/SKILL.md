@@ -57,11 +57,11 @@ calling the API from the user's own code is `chat-completions` or `images`. A ta
 
 ## Rules for every area
 
-- **Model IDs go stale.** IDs in guides and scripts are examples, checked 2026-10-07. An error of
-  `Unable to access non-serverless model` or `model_not_available` means the model is not served
-  serverless. So does HTTP 400 `endpoint_not_configured` or `endpoint_not_ready` when `model` is a
-  catalog ID and not your own endpoint (a retired model ID returned `endpoint_not_configured` on
-  2026-11-18). Do not retry it or try other IDs from memory. Choose from the
+- **Model IDs go stale.** IDs in guides and scripts are examples, checked 2026-10-07 (chat and
+  batch IDs: 2026-12-29). An error of 404 `Model not found`, `Unable to access non-serverless
+  model`, or `model_not_available` means the model is not served serverless. So does HTTP 400
+  `endpoint_not_configured` or `endpoint_not_ready` when `model` is a catalog ID and not your own
+  endpoint. Do not retry it or try other IDs from memory. Choose from the
   [serverless catalog](https://docs.together.ai/docs/serverless/models) and check the
   [deprecations page](https://docs.together.ai/docs/deprecations) for the named replacement; a chat
   request with `max_tokens=1` confirms a model in one call. `client.models.list()` and

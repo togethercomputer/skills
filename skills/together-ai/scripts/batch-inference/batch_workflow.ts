@@ -19,21 +19,34 @@ import * as path from "path";
 
 const client = new Together();
 
+// client.files.upload (together-ai 1.4.0) fails on current Node versions: "duplex option is
+// required", or "File does not exists" from an ES module. Post the form through the client instead.
+async function uploadBatchFile(filePath: string): Promise<string> {
+  const form = new FormData();
+  form.append("purpose", "batch-api");
+  form.append("file_name", path.basename(filePath));
+  form.append("file_type", "jsonl");
+  form.append("file", new Blob([fs.readFileSync(filePath)]), path.basename(filePath));
+  const file = await client.post<{ id: string }>("/v1/files/upload", { body: form });
+  return file.id;
+}
+
 async function main() {
   // --- 1. Prepare batch input file ---
   const requests = [
     {
       custom_id: "req-1",
       body: {
-        model: "meta-llama/Llama-3.3-70B-Instruct-Turbo",
+        model: "Qwen/Qwen3.5-9B",
         messages: [{ role: "user", content: "What is the capital of France?" }],
         max_tokens: 128,
+        reasoning: { enabled: false }, // reasons by default; keep max_tokens for the answer
       },
     },
     {
       custom_id: "req-2",
       body: {
-        model: "meta-llama/Llama-3.3-70B-Instruct-Turbo",
+        model: "Qwen/Qwen3.5-9B",
         messages: [
           {
             role: "user",
@@ -41,6 +54,7 @@ async function main() {
           },
         ],
         max_tokens: 128,
+        reasoning: { enabled: false }, // reasons by default; keep max_tokens for the answer
       },
     },
   ];
@@ -51,8 +65,7 @@ async function main() {
   console.log(`Wrote ${requests.length} requests to ${inputPath}`);
 
   // --- 2. Upload input file ---
-  const fileResp = await client.files.upload(inputPath, "batch-api");
-  const fileId = fileResp.id;
+  const fileId = await uploadBatchFile(inputPath);
   console.log(`Uploaded file: ${fileId}`);
 
   // --- 3. Create batch job ---

@@ -8,7 +8,7 @@
 - [Batch Job Object (Response)](#batch-job-object)
 - [Batch Job Status](#batch-job-status)
 - [Workflow](#workflow)
-- [Models with 50% Discount](#models-with-50-discount)
+- [Discounted Models](#discounted-models)
 - [Rate Limits](#rate-limits)
 - [Error Handling](#error-handling)
 - [Best Practices](#best-practices)
@@ -33,7 +33,7 @@ Authentication: `Authorization: Bearer $TOGETHER_API_KEY`
 Each line is a JSON object with two required fields:
 
 ```json
-{"custom_id": "request-1", "body": {"model": "meta-llama/Llama-3.3-70B-Instruct-Turbo", "messages": [{"role": "user", "content": "Hello"}], "max_tokens": 200}}
+{"custom_id": "request-1", "body": {"model": "Qwen/Qwen3.5-9B", "messages": [{"role": "user", "content": "Hello"}], "max_tokens": 200, "reasoning": {"enabled": false}}}
 ```
 
 - `custom_id` (string, required): Unique identifier for tracking (max 64 chars)
@@ -44,7 +44,7 @@ Each line is a JSON object with two required fields:
 Each line in the output file is a JSON object keyed by `custom_id`:
 
 ```json
-{"custom_id": "request-1", "response": {"status_code": 200, "body": {"id": "...", "object": "chat.completion", "model": "meta-llama/Llama-3.3-70B-Instruct-Turbo", "choices": [{"index": 0, "message": {"role": "assistant", "content": "Hello!"}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 12, "completion_tokens": 3, "total_tokens": 15}}}}
+{"custom_id": "request-1", "response": {"status_code": 200, "body": {"id": "...", "object": "chat.completion", "model": "Qwen/Qwen3.5-9B", "choices": [{"index": 0, "message": {"role": "assistant", "content": "Hello!"}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 12, "completion_tokens": 3, "total_tokens": 15}}}}
 ```
 
 To extract the assistant's reply from a result line:
@@ -113,7 +113,9 @@ print(file_resp.id)  # file-abc123
 import Together from "together-ai";
 
 const client = new Together();
-const fileResp = await client.files.upload("batch_input.jsonl", "batch-api"); // TS SDK 1.x has no check argument
+// Fails on current Node versions through together-ai 1.4. If it does, use uploadBatchFile from
+// scripts/batch-inference/batch_workflow.ts. TS SDK 1.x has no check argument.
+const fileResp = await client.files.upload("batch_input.jsonl", "batch-api");
 console.log(fileResp.id);
 ```
 
@@ -236,15 +238,19 @@ curl -X GET "https://api.together.xyz/v1/batches" \
   -H "Authorization: Bearer $TOGETHER_API_KEY"
 ```
 
-## Models with 50% Discount
+## Discounted Models
 
-- `meta-llama/Llama-3.3-70B-Instruct-Turbo`
+These serverless models cost 50% less in a batch job than in a real-time request (checked
+2026-11-06):
+
 - `openai/whisper-large-v3` (audio batches through `/v1/audio/transcriptions` and
   `/v1/audio/translations`)
+- `nvidia/parakeet-tdt-0.6b-v3` (audio batches through `/v1/audio/transcriptions`)
 
-Most serverless models support batch processing through `/v1/chat/completions`; models not
-listed above run at standard rates. Batches can also target a dedicated endpoint, but the
-discount does not apply to dedicated usage. Source:
+Every other model, including all chat models, bills at its real-time rate. For chat models, the
+benefit of batch is the separate rate limit pool (see [Rate Limits](#rate-limits)), not price.
+Most serverless models support batch processing through `/v1/chat/completions`. Batches can also
+target a dedicated endpoint, but the discount does not apply to dedicated usage. Source:
 [Batch overview](https://docs.together.ai/docs/inference/batch/overview).
 
 ## Rate Limits

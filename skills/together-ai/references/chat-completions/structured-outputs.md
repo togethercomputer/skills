@@ -46,7 +46,7 @@ extract = client.chat.completions.create(
         },
         {"role": "user", "content": transcript},
     ],
-    model="openai/gpt-oss-120b",
+    model="zai-org/GLM-5.3-Flash",
     response_format={
         "type": "json_schema",
         "json_schema": {
@@ -105,7 +105,7 @@ async function main() {
       },
       { role: "user", content: transcript },
     ],
-    model: "openai/gpt-oss-120b",
+    model: "zai-org/GLM-5.3-Flash",
     response_format: {
       type: "json_schema",
       json_schema: {
@@ -141,7 +141,7 @@ curl -X POST "https://api.together.xyz/v1/chat/completions" \
         "content": "Good morning! Today is going to be a busy day. First, I need to make a quick breakfast. While cooking, I will also check my emails."
       }
     ],
-    "model": "openai/gpt-oss-120b",
+    "model": "zai-org/GLM-5.3-Flash",
     "response_format": {
       "type": "json_schema",
       "schema": {
@@ -179,7 +179,7 @@ class CalendarEvent(BaseModel):
     participants: list[str]
 
 completion = client.chat.completions.create(
-    model="openai/gpt-oss-120b",
+    model="zai-org/GLM-5.3-Flash",
     messages=[
         {"role": "system", "content": "Extract the event information."},
         {"role": "user", "content": "Alice and Bob are going to a science fair on Friday. Answer in JSON"},
@@ -209,7 +209,7 @@ from together import Together
 client = Together()
 
 response = client.chat.completions.create(
-    model="openai/gpt-oss-120b",
+    model="zai-org/GLM-5.3-Flash",
     messages=[
         {"role": "system", "content": "Respond in JSON with keys: name, age, city"},
         {"role": "user", "content": "Tell me about yourself"},
@@ -226,7 +226,7 @@ import Together from "together-ai";
 const together = new Together();
 
 const response = await together.chat.completions.create({
-  model: "openai/gpt-oss-120b",
+  model: "zai-org/GLM-5.3-Flash",
   messages: [
     { role: "system", content: "Respond in JSON with keys: name, age, city" },
     { role: "user", content: "Tell me about yourself" },
@@ -243,7 +243,7 @@ curl -X POST "https://api.together.xyz/v1/chat/completions" \
   -H "Authorization: Bearer $TOGETHER_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "openai/gpt-oss-120b",
+    "model": "zai-org/GLM-5.3-Flash",
     "messages": [
       {"role": "system", "content": "Respond in JSON with keys: name, age, city"},
       {"role": "user", "content": "Tell me about yourself"}
@@ -255,6 +255,8 @@ curl -X POST "https://api.together.xyz/v1/chat/completions" \
 ### 3. regex (Pattern Matching)
 
 Constrains output to match a regex pattern. All models supported for JSON mode also support regex.
+Most models reason by default and would spend a small `max_tokens` on the trace, then return empty
+`content`. For short labels, use a model that honors `reasoning={"enabled": False}`, as here.
 
 ### Python
 
@@ -265,7 +267,8 @@ client = Together()
 
 # Sentiment classification
 response = client.chat.completions.create(
-    model="meta-llama/Llama-3.3-70B-Instruct-Turbo",
+    model="Qwen/Qwen3.5-9B",
+    reasoning={"enabled": False},
     temperature=0.2,
     max_tokens=10,
     messages=[
@@ -281,7 +284,8 @@ print(response.choices[0].message.content)  # "positive"
 
 # Phone number pattern
 response = client.chat.completions.create(
-    model="meta-llama/Llama-3.3-70B-Instruct-Turbo",
+    model="Qwen/Qwen3.5-9B",
+    reasoning={"enabled": False},
     messages=[{"role": "user", "content": "Generate a US phone number for a pizza shop"}],
     response_format={"type": "regex", "pattern": r"\(\d{3}\) \d{3}-\d{4}"},
 )
@@ -294,7 +298,8 @@ import Together from "together-ai";
 const together = new Together();
 
 const completion = await together.chat.completions.create({
-  model: "meta-llama/Llama-3.3-70B-Instruct-Turbo",
+  model: "Qwen/Qwen3.5-9B",
+  reasoning: { enabled: false },
   temperature: 0.2,
   max_tokens: 10,
   messages: [
@@ -322,7 +327,8 @@ curl -X POST "https://api.together.xyz/v1/chat/completions" \
   -H "Authorization: Bearer $TOGETHER_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "meta-llama/Llama-3.3-70B-Instruct-Turbo",
+    "model": "Qwen/Qwen3.5-9B",
+    "reasoning": {"enabled": false},
     "temperature": 0.2,
     "max_tokens": 10,
     "messages": [
@@ -358,7 +364,7 @@ class MathReasoning(BaseModel):
     final_answer: str
 
 completion = client.chat.completions.create(
-    model="deepseek-ai/DeepSeek-V4-Pro-0813",
+    model="deepseek-ai/DeepSeek-V4.1-Flash-1017",
     messages=[
         {
             "role": "system",
@@ -400,7 +406,7 @@ const mathReasoningSchema = z.object({
 const jsonSchema = z.toJSONSchema(mathReasoningSchema);
 
 const completion = await together.chat.completions.create({
-  model: "deepseek-ai/DeepSeek-V4-Pro-0813",
+  model: "deepseek-ai/DeepSeek-V4.1-Flash-1017",
   messages: [
     {
       role: "system",
@@ -443,7 +449,7 @@ class Summary(BaseModel):
 schema = Summary.model_json_schema()
 
 stream = client.chat.completions.create(
-    model="openai/gpt-oss-120b",
+    model="zai-org/GLM-5.3-Flash",
     messages=[
         {"role": "system", "content": f"Respond in JSON matching: {json.dumps(schema)}"},
         {"role": "user", "content": "Summarize the benefits of exercise"},
@@ -482,7 +488,7 @@ const summarySchema = z.object({
 const jsonSchema = z.toJSONSchema(summarySchema);
 
 const stream = await together.chat.completions.create({
-  model: "openai/gpt-oss-120b",
+  model: "zai-org/GLM-5.3-Flash",
   messages: [
     { role: "system", content: `Respond in JSON matching: ${JSON.stringify(jsonSchema)}` },
     { role: "user", content: "Summarize the benefits of exercise" },
@@ -507,20 +513,17 @@ console.log(`Title: ${result.title}`);
 
 ## Supported Models
 
-Serverless models that support this as of 2026-10-07, per the [serverless catalog](https://docs.together.ai/docs/serverless/models). Availability changes; a request with `max_tokens=1` confirms a model is live.
+Serverless models that support this include the following (each checked with a live request on 2026-12-29). For the full list, see the [serverless catalog](https://docs.together.ai/docs/serverless/models). Availability changes; a request with `max_tokens=1` confirms a model is live.
 
 - `moonshotai/Kimi-K3`
 - `zai-org/GLM-5.3`
 - `zai-org/GLM-5.3-Flash`
 - `zai-org/GLM-5.2`
-- `deepseek-ai/DeepSeek-V4-Pro-0813`
-- `deepseek-ai/DeepSeek-V4-Flash-0731`
 - `deepseek-ai/DeepSeek-V4.1-Flash`
-- `thinkingmachines/Inkling`
-- `MiniMaxAI/MiniMax-M3`
+- `deepseek-ai/DeepSeek-V4.1-Flash-1017`
+- `thinkingmachines/Inkling-2-Small`
+- `MiniMaxAI/MiniMax-M3.1-Flash`
 - `Qwen/Qwen3.5-9B`
-- `openai/gpt-oss-120b`
-- `meta-llama/Llama-3.3-70B-Instruct-Turbo`
 
 ## Troubleshooting
 
@@ -538,4 +541,4 @@ Serverless models that support this as of 2026-10-07, per the [serverless catalo
 4. Use `json_object` for simpler cases where prompt guidance is sufficient
 5. Use `regex` mode for simple constrained outputs (classification, IDs, phone numbers)
 6. Works with vision models (e.g., `moonshotai/Kimi-K3`)
-7. Works with reasoning models (e.g., `deepseek-ai/DeepSeek-V4-Pro-0813`)
+7. Works with reasoning models (e.g., `deepseek-ai/DeepSeek-V4.1-Flash-1017`)
