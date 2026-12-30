@@ -1,6 +1,6 @@
 ---
 name: together-ai
-description: "Together AI platform skill covering every product area: chat completions and streaming text generation, tool calling, structured outputs, reasoning and vision models; image generation and editing (FLUX, Kontext); video generation; text-to-speech and speech-to-text; embeddings and reranking; fine-tuning (LoRA, full, DPO, VLM, BYOM); batch inference; code sandboxes; dedicated model inference (tg endpoints, deployments, autoscaling, traffic splits, model and LoRA uploads); dedicated containers (Sprocket, Jig); GPU clusters (Kubernetes, Slurm, capacity checks) with Kueue or Volcano scheduling; and TogetherLink (tlink, tclaude) for running Claude Code, Codex, OpenCode, or desktop apps on Together models. Reach for it whenever the user builds, debugs, deploys, trains, or operates anything on Together AI, or mentions the together SDK, the tg CLI, TogetherLink, api.together.ai, TOGETHER_API_KEY, or a Together-hosted model id. The skill body routes each request to the matching domain guide."
+description: "Together AI platform skill covering every product area: chat completions and streaming text generation, tool calling, structured outputs, reasoning and vision models; image generation and editing (FLUX, Kontext); video generation; text-to-speech and speech-to-text; reranking and RAG (no embedding or rerank models); fine-tuning (LoRA, full, DPO, VLM, BYOM); batch inference; code sandboxes; dedicated model inference (tg endpoints, deployments, autoscaling, traffic splits, model and LoRA uploads); dedicated containers (Sprocket, Jig); GPU clusters (Kubernetes, Slurm, capacity checks) with Kueue or Volcano scheduling; and TogetherLink (tlink, tclaude) for running Claude Code, Codex, OpenCode, or desktop apps on Together models. Reach for it whenever the user builds, debugs, deploys, trains, or operates anything on Together AI, or mentions the together SDK, the tg CLI, TogetherLink, api.together.ai, TOGETHER_API_KEY, or a Together-hosted model id. The skill body routes each request to the matching domain guide."
 ---
 
 # Together AI
@@ -36,7 +36,7 @@ only when it holds a detail you need. Paths are relative to this skill's directo
 | `domains/images.md` | text-to-image, image editing (Kontext), reference images |
 | `domains/video.md` | text-to-video, image-to-video, keyframes |
 | `domains/audio.md` | TTS (REST, streaming, WebSocket), transcription, translation, diarization, realtime STT |
-| `domains/embeddings.md` | embeddings, semantic search, RAG retrieval, reranking (not currently offered; read before building) |
+| `domains/embeddings.md` | reranking and RAG with chat models; embeddings and semantic search (no embedding or rerank models are offered, so read before building) |
 | `domains/batch-inference.md` | large offline jobs at lower cost (JSONL, `batches.create`) |
 | `domains/fine-tuning.md` | LoRA, full, DPO, VLM, function-calling, and reasoning tuning; BYOM upload |
 | `domains/sandboxes.md` | run code in isolated sandboxes with `together-sandbox`, which replaces the retired Code Interpreter (`code_interpreter`) |
