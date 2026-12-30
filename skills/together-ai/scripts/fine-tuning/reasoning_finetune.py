@@ -9,12 +9,13 @@ Reasoning datasets use conversational format where assistant messages
 include a `reasoning` (or `reasoning_content`) field containing the
 model's chain of thought, and a `content` field for the final answer.
 
-Supported models: Qwen3.5 family (0.8B-397B), Qwen3 family (0.6B-235B),
-GLM-5.1, GLM-5, GLM-4.7, GLM-4.6, Qwen3-Next-80B-A3B-Thinking.
+Supported models include Qwen3.5, Qwen3.6, Qwen3.8, Gemma 4, GLM 5.x, gpt-oss,
+DeepSeek V4 Flash, and Nemotron 3.5. To check one, run
+`tg fine-tuning model-limits MODEL` and look for supports_reasoning.
 
 Usage:
     python reasoning_finetune.py
-    python reasoning_finetune.py --training-file reasoning.jsonl --model Qwen/Qwen3-8B
+    python reasoning_finetune.py --training-file reasoning.jsonl --model Qwen/Qwen3.5-9B
     python reasoning_finetune.py --test-prompt "What is 30% of 250?"
 
 Requires:
@@ -192,11 +193,17 @@ def deploy_fine_tuned_model(
         config = next((c for c in configs if c.id == config_id), None)
         if config is None:
             raise SystemExit(f"Config {config_id} is not valid for {model_object_id}")
-    elif len(configs) == 1:
-        config = configs[0]
     else:
-        available = ", ".join(c.id for c in configs) or "none"
-        raise SystemExit(f"Choose a config with --config (available: {available})")
+        # Skip configs that serve LoRA adapters on a shared base model.
+        candidates = [
+            c
+            for c in configs
+            if not any(s.key == "adapter_mode" and s.value in ("dynamic", "fixed") for s in c.selectors or [])
+        ]
+        if len(candidates) != 1:
+            available = ", ".join(c.id for c in candidates) or "none"
+            raise SystemExit(f"Choose a config with --config (available: {available})")
+        config = candidates[0]
 
     endpoint = client.endpoints.create(project_id=project_id, name=endpoint_name)
     print(f"Created endpoint: {endpoint.id} ({endpoint.name})")
@@ -234,7 +241,7 @@ def deploy_fine_tuned_model(
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Together AI reasoning fine-tuning workflow")
     parser.add_argument("--training-file", help="Path to a reasoning training JSONL file")
-    parser.add_argument("--model", default="Qwen/Qwen3-8B", help="Reasoning-capable base model")
+    parser.add_argument("--model", default="Qwen/Qwen3.5-9B", help="Reasoning-capable base model")
     parser.add_argument("--suffix", default="reasoning-math-v1", help="Suffix for the fine-tuned model")
     parser.add_argument("--n-epochs", type=int, default=3, help="Number of training epochs")
     parser.add_argument("--learning-rate", type=float, default=1e-5, help="Training learning rate")

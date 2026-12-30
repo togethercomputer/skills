@@ -142,11 +142,17 @@ def deploy_fine_tuned_model(
         config = next((c for c in configs if c.id == config_id), None)
         if config is None:
             raise SystemExit(f"Config {config_id} is not valid for {model_object_id}")
-    elif len(configs) == 1:
-        config = configs[0]
     else:
-        available = ", ".join(c.id for c in configs) or "none"
-        raise SystemExit(f"Choose a config with --config (available: {available})")
+        # Skip configs that serve LoRA adapters on a shared base model.
+        candidates = [
+            c
+            for c in configs
+            if not any(s.key == "adapter_mode" and s.value in ("dynamic", "fixed") for s in c.selectors or [])
+        ]
+        if len(candidates) != 1:
+            available = ", ".join(c.id for c in candidates) or "none"
+            raise SystemExit(f"Choose a config with --config (available: {available})")
+        config = candidates[0]
 
     endpoint = client.endpoints.create(project_id=project_id, name=endpoint_name)
     print(f"Created endpoint: {endpoint.id} ({endpoint.name})")

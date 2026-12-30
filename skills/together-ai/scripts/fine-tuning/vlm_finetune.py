@@ -5,9 +5,12 @@ Together AI Fine-Tuning -- VLM (Vision-Language) Fine-Tuning (SDK 3.x)
 Prepare image+text training data with base64-encoded images, upload,
 and fine-tune a vision-language model.
 
+The default model also reasons, so add a `reasoning` field to the assistant
+messages in your own data. Training without it can degrade the model's reasoning.
+
 Usage:
     python vlm_finetune.py
-    python vlm_finetune.py --training-file vlm.jsonl --model Qwen/Qwen3-VL-8B-Instruct
+    python vlm_finetune.py --training-file vlm.jsonl --model Qwen/Qwen3.5-9B
     python vlm_finetune.py --sample-image-url https://example.com/image.jpg
 
 Requires:
@@ -153,11 +156,17 @@ def deploy_fine_tuned_model(
         config = next((c for c in configs if c.id == config_id), None)
         if config is None:
             raise SystemExit(f"Config {config_id} is not valid for {model_object_id}")
-    elif len(configs) == 1:
-        config = configs[0]
     else:
-        available = ", ".join(c.id for c in configs) or "none"
-        raise SystemExit(f"Choose a config with --config (available: {available})")
+        # Skip configs that serve LoRA adapters on a shared base model.
+        candidates = [
+            c
+            for c in configs
+            if not any(s.key == "adapter_mode" and s.value in ("dynamic", "fixed") for s in c.selectors or [])
+        ]
+        if len(candidates) != 1:
+            available = ", ".join(c.id for c in candidates) or "none"
+            raise SystemExit(f"Choose a config with --config (available: {available})")
+        config = candidates[0]
 
     endpoint = client.endpoints.create(project_id=project_id, name=endpoint_name)
     print(f"Created endpoint: {endpoint.id} ({endpoint.name})")
@@ -195,7 +204,7 @@ def deploy_fine_tuned_model(
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Together AI VLM fine-tuning workflow")
     parser.add_argument("--training-file", help="Path to a VLM training JSONL file")
-    parser.add_argument("--model", default="Qwen/Qwen3-VL-8B-Instruct", help="Base VLM to fine-tune")
+    parser.add_argument("--model", default="Qwen/Qwen3.5-9B", help="Base VLM to fine-tune")
     parser.add_argument("--suffix", default="vlm-v1", help="Suffix for the fine-tuned model")
     parser.add_argument("--n-epochs", type=int, default=3, help="Number of training epochs")
     parser.add_argument("--learning-rate", type=float, default=1e-5, help="Training learning rate")
@@ -300,7 +309,7 @@ def main() -> None:
                 ],
             }
         ],
-        max_tokens=512,
+        max_tokens=4096,  # leaves room for a reasoning trace before the answer
     )
     print(f"VLM response: {response.choices[0].message.content}")
     print(f"\nDeployment {deployment.id} is running and bills per minute. Tear it down when done:")
