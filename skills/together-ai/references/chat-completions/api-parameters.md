@@ -39,6 +39,11 @@
 | `n` | integer | 1 | 1-128 | Number of completions to generate |
 | `seed` | integer | - | - | For reproducible outputs |
 
+Model-specific sampling bands can be tighter than the table. On `moonshotai/Kimi-K3`,
+`temperature` must be 0–1, `top_p` 0.95–1, `n` must be 1, and `presence_penalty`/
+`frequency_penalty` must be 0; other values return HTTP 400. Prefer omitting them.
+`logprobs` / `top_logprobs` are accepted on Kimi K3 (returned probs include reasoning tokens).
+
 ### Python Example
 
 ```python
