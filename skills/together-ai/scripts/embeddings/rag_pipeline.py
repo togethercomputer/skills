@@ -1,15 +1,13 @@
 #!/usr/bin/env python3
 """
-Together AI RAG Pipeline -- Embed, Retrieve, Generate (SDK 3.x)
+Together AI RAG Pipeline -- Retrieve, Rerank, Generate (SDK 3.x)
 
-Demonstrates a complete Retrieval-Augmented Generation pipeline using
-Together AI embeddings and chat completions.
+Answers questions over a document set without an embedding model, because Together
+offers none: BM25 keyword search finds candidates, a chat model reranks them, and a
+chat model answers from the best ones.
 
-Uses an in-memory vector store for simplicity. Replace with your preferred
-vector database (Pinecone, Weaviate, Chroma, etc.) for production use.
-
-Note: Reranking requires a dedicated endpoint and is not included in this
-pipeline. See https://docs.together.ai/docs/rerank-overview for details.
+Keyword search misses passages that share no words with the query. To use a vector
+store instead, replace KeywordIndex with any object that has the same search method.
 
 Usage:
     python rag_pipeline.py
@@ -17,159 +15,110 @@ Usage:
 Requires:
     uv pip install "together>=3"
     export TOGETHER_API_KEY=your_key
-    export EMBEDDING_MODEL=your-project/your-embedding-endpoint  # dedicated endpoint string
+    rerank_with_chat.py in the same directory
 """
 
 import math
-import os
-import sys
+import re
+from collections import Counter
 
 from together import Together
 
+from rerank_with_chat import rerank
+
 client = Together()
 
-# Together does not currently offer embedding or rerank models (see domains/embeddings.md).
-# If you already have an embedding endpoint, set EMBEDDING_MODEL (and optionally
-# RERANK_MODEL) to its endpoint string, e.g. "my-project/my-embeddings".
-# Dedicated inference is served from its own base URL.
-EMBEDDING_MODEL = os.environ.get("EMBEDDING_MODEL", "")
-RERANK_MODEL: str | None = os.environ.get("RERANK_MODEL") or None
-dedicated_client = Together(
-    base_url=os.environ.get("DEDICATED_BASE_URL", "https://api-inference.together.ai")
+CHAT_MODEL = "deepseek-ai/DeepSeek-V4.1-Flash"
+
+STOPWORDS = set(
+    "a an and are as at be by do does for from how in is it of on or that the to what "
+    "when where which who why with".split()
 )
 
 
-def require_embedding_model() -> str:
-    """Exit with an actionable message instead of failing request by request."""
-    if not EMBEDDING_MODEL:
-        sys.exit(
-            "EMBEDDING_MODEL is not set. Together does not currently offer embedding models "
-            "(serverless or in the dedicated catalog). If you already have an embedding "
-            "endpoint, export its endpoint string. See domains/embeddings.md."
-        )
-    return EMBEDDING_MODEL
-# Generation runs on serverless chat, on the default client.
-CHAT_MODEL = "openai/gpt-oss-120b"
+def tokenize(text: str) -> list[str]:
+    return [t for t in re.findall(r"[a-z0-9]+", text.lower()) if t not in STOPWORDS]
 
 
-# --- Simple in-memory vector store ---
+class KeywordIndex:
+    """In-memory BM25 index. For a large corpus, use your search engine or database."""
 
-class Document:
-    """A document with text and its embedding vector."""
+    def __init__(self, documents: list[str], k1: float = 1.5, b: float = 0.75) -> None:
+        self.documents = documents
+        self.k1, self.b = k1, b
+        self.term_counts = [Counter(tokenize(doc)) for doc in documents]
+        self.lengths = [sum(counts.values()) for counts in self.term_counts]
+        self.average_length = (sum(self.lengths) / len(documents) if documents else 0) or 1
+        self.document_frequency = Counter(t for counts in self.term_counts for t in counts)
 
-    def __init__(self, text: str, embedding: list[float] | None = None):
-        self.text = text
-        self.embedding = embedding
-
-
-class VectorStore:
-    """Minimal in-memory vector store using cosine similarity."""
-
-    def __init__(self):
-        self.documents: list[Document] = []
-
-    def add(self, texts: list[str]) -> None:
-        """Embed and store a list of texts."""
-        response = dedicated_client.embeddings.create(
-            model=EMBEDDING_MODEL,
-            input=texts,
-        )
-        for i, item in enumerate(response.data):
-            self.documents.append(Document(texts[i], item.embedding))
-        print(f"Indexed {len(texts)} documents ({len(self.documents)} total)")
-
-    def search(self, query_embedding: list[float], top_k: int = 10) -> list[Document]:
-        """Return top_k most similar documents by cosine similarity."""
+    def search(self, query: str, top_k: int = 20) -> list[str]:
+        """Return up to top_k documents that share a term with the query, best first."""
         scored = []
-        for doc in self.documents:
-            sim = self._cosine_similarity(query_embedding, doc.embedding)
-            scored.append((sim, doc))
-        scored.sort(key=lambda x: x[0], reverse=True)
+        for doc, counts, length in zip(self.documents, self.term_counts, self.lengths):
+            score = 0.0
+            for term in set(tokenize(query)) & counts.keys():
+                df = self.document_frequency[term]
+                idf = math.log(1 + (len(self.documents) - df + 0.5) / (df + 0.5))
+                tf = counts[term]
+                norm = self.k1 * (1 - self.b + self.b * length / self.average_length)
+                score += idf * tf * (self.k1 + 1) / (tf + norm)
+            if score > 0:
+                scored.append((score, doc))
+        scored.sort(key=lambda pair: pair[0], reverse=True)
         return [doc for _, doc in scored[:top_k]]
 
-    @staticmethod
-    def _cosine_similarity(a: list[float], b: list[float]) -> float:
-        dot = sum(x * y for x, y in zip(a, b))
-        norm_a = math.sqrt(sum(x * x for x in a))
-        norm_b = math.sqrt(sum(x * x for x in b))
-        return dot / (norm_a * norm_b) if norm_a and norm_b else 0.0
 
+def answer(index: KeywordIndex, query: str, top_k: int = 20, top_n: int = 3) -> str:
+    """Retrieve top_k candidates, keep the top_n most relevant, and answer from them."""
+    candidates = index.search(query, top_k=top_k)
+    ranked = [r for r in rerank(query, candidates, top_n=top_n) if r["score"] > 0]
+    print(f"Retrieved {len(candidates)}, kept {len(ranked)} after reranking")
+    if not ranked:
+        return "No relevant documents found."
 
-# --- RAG Pipeline ---
-
-def rag_query(store: VectorStore, query: str, top_k: int = 5) -> str:
-    """Run the full RAG pipeline: embed -> retrieve -> generate."""
-
-    # 1. Embed the query
-    query_embedding = dedicated_client.embeddings.create(
-        model=EMBEDDING_MODEL,
-        input=query,
-    ).data[0].embedding
-
-    # 2. Retrieve candidates from vector store
-    candidates = store.search(query_embedding, top_k=top_k)
-    print(f"Retrieved {len(candidates)} candidates")
-
-    # 3. Generate answer using top documents as context
-    context = "\n\n".join([c.text for c in candidates])
+    context = "\n\n".join(r["document"] for r in ranked)
     response = client.chat.completions.create(
         model=CHAT_MODEL,
         messages=[
             {
                 "role": "system",
                 "content": (
-                    "Answer the user's question based on the following context. "
+                    "Answer the user's question using only the following context. "
                     "If the context doesn't contain enough information, say so.\n\n"
                     f"Context:\n{context}"
                 ),
             },
             {"role": "user", "content": query},
         ],
+        reasoning={"enabled": False},
         max_tokens=500,
     )
     return response.choices[0].message.content
 
 
 if __name__ == "__main__":
-    require_embedding_model()
-    # Sample knowledge base
     knowledge = [
         "Photosynthesis is the process by which green plants convert sunlight into "
         "chemical energy. It takes place primarily in the leaves using chlorophyll.",
-        "The mitochondria is the powerhouse of the cell, responsible for producing "
-        "ATP through cellular respiration.",
-        "DNA replication is the process by which a cell copies its DNA before cell "
-        "division. It involves enzymes like helicase and DNA polymerase.",
-        "The water cycle describes how water evaporates from surfaces, rises into "
-        "the atmosphere, cools and condenses into clouds, and falls as precipitation.",
-        "Plate tectonics is a theory explaining the movement of Earth's lithospheric "
-        "plates. It accounts for earthquakes, volcanic activity, and mountain building.",
+        "Photosynthesis was named in 1893 by the botanist Charles Barnes.",
+        "Plate tectonics explains earthquakes: stress builds where lithospheric plates "
+        "meet, and the ground shakes when a fault slips and releases it.",
+        "Earthquakes are measured with seismographs and reported on the moment "
+        "magnitude scale.",
+        "Animals sometimes behave oddly before earthquakes, but the causes are unclear.",
         "The human immune system has two main components: innate immunity (immediate, "
         "non-specific) and adaptive immunity (delayed, specific to pathogens).",
-        "Gravity is a fundamental force of attraction between objects with mass. "
-        "Einstein's general relativity describes it as the curvature of spacetime.",
-        "Evolution by natural selection is the process where organisms with favorable "
-        "traits are more likely to survive and reproduce.",
-        "The periodic table organizes chemical elements by atomic number. Elements in "
-        "the same group share similar chemical properties.",
-        "Neural networks are computing systems inspired by biological neurons. They "
-        "consist of layers of interconnected nodes that process information.",
+        "An autoimmune disease occurs when the immune system attacks the body's own cells.",
+        "The water cycle describes how water evaporates from surfaces, rises into "
+        "the atmosphere, cools and condenses into clouds, and falls as precipitation.",
     ]
+    index = KeywordIndex(knowledge)
 
-    # Build the vector store
-    store = VectorStore()
-    store.add(knowledge)
-
-    # Run RAG queries
-    queries = [
+    for query in [
         "How does photosynthesis work?",
         "What causes earthquakes?",
         "How does the immune system fight disease?",
-    ]
-
-    for query in queries:
-        print(f"\n{'='*60}")
-        print(f"Query: {query}")
-        print(f"{'='*60}")
-        answer = rag_query(store, query)
-        print(f"\nAnswer: {answer}")
+        "Who won the 1998 World Cup?",
+    ]:
+        print(f"\nQuery: {query}")
+        print(f"Answer: {answer(index, query, top_n=1)}")

@@ -1,177 +1,95 @@
-# Embeddings & Rerank API Reference
+# Embeddings and Rerank API Reference
+
+These APIs work only with a v1 dedicated endpoint that is already running an embedding or rerank
+model. No such model can be called or deployed otherwise (checked 2026-12-29), and a stopped v1
+endpoint can't be restarted. For everything else, see `domains/embeddings.md`.
+
 ## Contents
 
-- [Endpoints](#endpoints)
-- [Create Embeddings](#create-embeddings)
-- [Rerank Documents](#rerank-documents)
-- [HTTP Status Codes](#http-status-codes)
+- [Find a running endpoint](#find-a-running-endpoint)
+- [Create embeddings](#create-embeddings)
+- [Rerank documents](#rerank-documents)
 
+## Find a running endpoint
 
-Base URL: `https://api.together.xyz/v1`
+```bash
+curl -s "https://api.together.ai/v1/endpoints?type=dedicated&mine=true" \
+  -H "Authorization: Bearer $TOGETHER_API_KEY"
+```
 
-Together does not currently offer embedding or rerank models (checked 2026-10-07; see the
-[deprecations page](https://docs.together.ai/docs/deprecations)). These shapes apply to an
-existing embedding or rerank endpoint.
+Use an entry whose `state` is `STARTED`, and pass its `name` as `model` below. If there is none, stop
+here.
 
-## Endpoints
+## Create embeddings
 
-| Method | Path | Description |
-|--------|------|-------------|
-| `POST /embeddings` | Generate embeddings | Convert text to vector representations |
-| `POST /rerank` | Rerank documents | Reorder documents by relevance to a query (requires an existing rerank endpoint) |
-
-## Create Embeddings
-
-### Single Input
+`POST https://api.together.ai/v1/embeddings`
 
 ```python
 from together import Together
+
 client = Together()
 
 response = client.embeddings.create(
-    model="intfloat/multilingual-e5-large-instruct",
-    input="Our solar system orbits the Milky Way galaxy at about 515,000 mph",
+    model="your-endpoint-name",
+    input=["First document", "Second document"],
 )
-print(response.data[0].embedding[:5])
+vectors = [item.embedding for item in response.data]
 ```
-
-```typescript
-import Together from "together-ai";
-const client = new Together();
-
-const response = await client.embeddings.create({
-  model: "intfloat/multilingual-e5-large-instruct",
-  input: "Our solar system orbits the Milky Way galaxy at about 515,000 mph",
-});
-console.log(response.data[0].embedding.slice(0, 5));
-```
-
-```shell
-curl -X POST "https://api.together.xyz/v1/embeddings" \
-  -H "Authorization: Bearer $TOGETHER_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "model": "intfloat/multilingual-e5-large-instruct",
-    "input": "Our solar system orbits the Milky Way galaxy at about 515,000 mph"
-  }'
-```
-
-### Batch Input
-
-Pass a list of strings to embed multiple texts in a single request. For large
-corpora, batch in groups (e.g. 100 texts per call) to avoid timeouts and stay
-within rate limits.
-
-```python
-response = client.embeddings.create(
-    model="intfloat/multilingual-e5-large-instruct",
-    input=["First document", "Second document", "Third document"],
-)
-for item in response.data:
-    print(f"Index {item.index}: {len(item.embedding)} dimensions")
-```
-
-```typescript
-const response = await client.embeddings.create({
-  model: "intfloat/multilingual-e5-large-instruct",
-  input: ["First document", "Second document", "Third document"],
-});
-for (const item of response.data) {
-  console.log(`Index ${item.index}: ${item.embedding.length} dimensions`);
-}
-```
-
-**Batching tip:** For corpora larger than ~100 documents, split into batches:
-
-```python
-batch_size = 100
-for start in range(0, len(texts), batch_size):
-    batch = texts[start : start + batch_size]
-    response = client.embeddings.create(
-        model="intfloat/multilingual-e5-large-instruct",
-        input=batch,
-    )
-    # store response.data embeddings
-```
-
-### Request Parameters
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `model` | string | Yes | Embedding model identifier |
-| `input` | string or string[] | Yes | Text(s) to embed |
-
-### Supported Models
-
-- `intfloat/multilingual-e5-large-instruct`
-
-### Response Schema
+| `model` | string | Yes | Name of the running endpoint |
+| `input` | string or string[] | Yes | Text or texts to embed |
 
 ```json
 {
   "object": "list",
-  "model": "intfloat/multilingual-e5-large-instruct",
+  "model": "your-endpoint-name",
   "data": [
-    {
-      "object": "embedding",
-      "embedding": [0.0023, -0.0142, 0.0381, ...],
-      "index": 0
-    }
+    {"object": "embedding", "embedding": [0.0023, -0.0142, 0.0381], "index": 0}
   ]
 }
 ```
 
-## Rerank Documents
+## Rerank documents
 
-No rerank model is currently offered (`mixedbread-ai/Mxbai-Rerank-Large-V2` was removed on
-2026-03-06). This section applies to an existing rerank endpoint.
+`POST https://api.together.ai/v1/rerank`
 
-### Request Parameters
+```python
+from together import Together
+
+client = Together()
+
+documents = ["First document", "Second document"]
+response = client.rerank.create(
+    model="your-endpoint-name",
+    query="Search query",
+    documents=documents,
+    top_n=2,
+)
+for result in response.results:
+    print(result.relevance_score, documents[result.index])
+```
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `model` | string | Yes | Rerank model identifier |
+| `model` | string | Yes | Name of the running endpoint |
 | `query` | string | Yes | Search query |
 | `documents` | string[] or object[] | Yes | Documents to rerank |
-| `top_n` | integer | No | Return only top N results |
-| `return_documents` | boolean | No | Include document text in response |
-| `rank_fields` | string[] | No | Fields to rank by for JSON objects |
-
-### Response Schema
+| `top_n` | integer | No | Return only the top N results |
+| `return_documents` | boolean | No | Include each document in the response |
+| `rank_fields` | string[] | No | Fields to rank by when documents are JSON objects |
 
 ```json
 {
   "object": "rerank",
   "id": "rerank-abc123",
-  "model": "<your-dedicated-endpoint-model>",
+  "model": "your-endpoint-name",
   "results": [
-    {
-      "index": 0,
-      "relevance_score": 0.9823,
-      "document": {"text": "..."}
-    },
-    {
-      "index": 2,
-      "relevance_score": 0.8451
-    }
+    {"index": 0, "relevance_score": 0.9823, "document": {"text": "First document"}}
   ],
-  "usage": {
-    "prompt_tokens": 150,
-    "total_tokens": 150
-  }
+  "usage": {"prompt_tokens": 150, "total_tokens": 150}
 }
 ```
 
-The `document` field is only present when `return_documents=true`.
-
-## HTTP Status Codes
-
-| Code | Description |
-|------|-------------|
-| 200 | Success |
-| 400 | Bad request (invalid parameters) |
-| 401 | Unauthorized (invalid API key) |
-| 404 | Not found (invalid model) |
-| 429 | Rate limit exceeded |
-| 503 | Service overloaded |
-| 504 | Request timeout |
+`document` is present only when `return_documents` is `true`.
