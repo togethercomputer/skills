@@ -1,171 +1,120 @@
 # Fine-tuning Supported Models
 ## Contents
 
+- [Check a Model](#check-a-model)
 - [Recommended Starting Models](#recommended-starting-models)
-- [LoRA Fine-tuning Models](#lora-fine-tuning-models)
+- [Supported Models](#supported-models)
+- [LoRA Rank](#lora-rank)
 - [Full Fine-tuning](#full-fine-tuning)
-- [VLM Fine-tuning](#vlm-fine-tuning)
+- [Function-calling Fine-tuning](#function-calling-fine-tuning)
 - [Reasoning Fine-tuning](#reasoning-fine-tuning)
+- [VLM Fine-tuning](#vlm-fine-tuning)
 - [DPO/Preference Training](#dpopreference-training)
-- [BYOM (Bring Your Own Model)](#byom)
+- [Deployability](#deployability)
+- [BYOM (Bring Your Own Model)](#byom-bring-your-own-model)
 
+
+## Check a Model
+
+Base models are added and removed over time, and a job on a removed model fails. Check the model
+before you upload data:
+
+```shell
+# One model: context lengths, LoRA rank, and supported methods, or an error if it can't be fine-tuned
+tg fine-tuning model-limits Qwen/Qwen3.5-9B
+
+# Every base model
+curl -s https://api.together.ai/v1/fine-tunes/models/supported \
+  -H "Authorization: Bearer $TOGETHER_API_KEY"
+```
 
 ## Recommended Starting Models
 
-| Task | Model | API String |
-|------|-------|-----------|
-| Simple tasks | Qwen3 8B | `Qwen/Qwen3-8B` |
-| Complex domains | Qwen3 32B | `Qwen/Qwen3-32B` |
-| General (English) | Llama 3.1 8B | `meta-llama/Meta-Llama-3.1-8B-Instruct-Reference` |
-| Reasoning | Qwen3 8B+ | `Qwen/Qwen3-8B` (or larger) |
-| Vision | Qwen3-VL-8B | `Qwen/Qwen3-VL-8B-Instruct` |
+| Task | Model | API ID |
+|------|-------|--------|
+| Default, including tool calling, reasoning, and vision | Qwen3.5 9B | `Qwen/Qwen3.5-9B` |
+| Complex domains | Qwen3.5 27B | `Qwen/Qwen3.5-27B` |
+| Data without reasoning traces, including DPO | Llama 3.1 8B | `meta-llama/Meta-Llama-3.1-8B-Instruct-Reference` |
 
-## LoRA Fine-tuning Models
+## Supported Models
 
-### Large Models (MoE / 70B+)
+Every model supports LoRA with SFT and DPO. Context lengths are maximums in tokens. This table
+matches the API as of 2026-12-30.
 
-| Organization | Model | API String | Context (SFT) |
-|-------------|-------|-----------|---------------|
-| Qwen | Qwen3.5 397B A17B | `Qwen/Qwen3.5-397B-A17B` | 32K |
-| Qwen | Qwen3.5 122B A10B | `Qwen/Qwen3.5-122B-A10B` | 65K |
-| Moonshot | Kimi K2.5 | `moonshotai/Kimi-K2.5` | 32K |
-| Moonshot | Kimi K2 Thinking | `moonshotai/Kimi-K2-Thinking` | 32K |
-| Moonshot | Kimi K2 Instruct 0905 | `moonshotai/Kimi-K2-Instruct-0905` | 32K |
-| Moonshot | Kimi K2 Base | `moonshotai/Kimi-K2-Base` | 32K |
-| Z.ai | GLM-5.1 | `zai-org/GLM-5.1` | 50K |
-| Z.ai | GLM-5 | `zai-org/GLM-5` | 50K |
-| Z.ai | GLM-4.7 | `zai-org/GLM-4.7` | 128K |
-| Z.ai | GLM-4.6 | `zai-org/GLM-4.6` | 128K |
-| OpenAI | GPT-OSS 120B | `openai/gpt-oss-120b` | 16K |
-| OpenAI | GPT-OSS 20B | `openai/gpt-oss-20b` | 24K |
-| DeepSeek | DeepSeek-R1-0528 | `deepseek-ai/DeepSeek-R1-0528` | 131K |
-| DeepSeek | DeepSeek-R1 | `deepseek-ai/DeepSeek-R1` | 131K |
-| DeepSeek | DeepSeek-V3.1 | `deepseek-ai/DeepSeek-V3.1` | 131K |
-| DeepSeek | DeepSeek-V3-0324 | `deepseek-ai/DeepSeek-V3-0324` | 131K |
-| DeepSeek | DeepSeek-V3 | `deepseek-ai/DeepSeek-V3` | 131K |
-| Qwen | Qwen3 235B A22B | `Qwen/Qwen3-235B-A22B` | 41K |
-| Qwen | Qwen3 235B Instruct | `Qwen/Qwen3-235B-A22B-Instruct-2507` | 49K |
-| Qwen | Qwen3-Coder 480B | `Qwen/Qwen3-Coder-480B-A35B-Instruct` | 262K |
-| Qwen | Qwen3-Coder 30B A3B | `Qwen/Qwen3-Coder-30B-A3B-Instruct` | 262K |
-| Meta | Llama 4 Maverick | `meta-llama/Llama-4-Maverick-17B-128E-Instruct` | 16K |
-| Meta | Llama 4 Scout | `meta-llama/Llama-4-Scout-17B-16E-Instruct` | 65K |
-| Meta | Llama 3.3 70B | `meta-llama/Llama-3.3-70B-Instruct-Reference` | 24K |
-| Meta | Llama 3.1 70B | `meta-llama/Meta-Llama-3.1-70B-Instruct-Reference` | 24K |
-| DeepSeek | R1 Distill Llama 70B | `deepseek-ai/DeepSeek-R1-Distill-Llama-70B` | 24K |
-| Qwen | Qwen2.5 72B | `Qwen/Qwen2.5-72B-Instruct` | 24K |
+| API ID | Context (SFT) | Context (DPO) | Max LoRA rank | Full | Tools | Reasoning | Vision |
+|--------|---------------|---------------|---------------|------|-------|-----------|--------|
+| `Qwen/Qwen3.5-122B-A10B` | 65536 | 32768 | 128 | No | Yes | Yes | No |
+| `Qwen/Qwen3.5-27B` | 131072 | 65536 | 128 | Yes | Yes | Yes | Yes |
+| `Qwen/Qwen3.5-35B-A3B` | 65536 | 32768 | 128 | No | Yes | Yes | No |
+| `Qwen/Qwen3.5-397B-A17B` | 32768 | 16384 | 128 | No | Yes | Yes | No |
+| `Qwen/Qwen3.5-4B` | 131072 | 65536 | 128 | Yes | Yes | Yes | Yes |
+| `Qwen/Qwen3.5-9B` | 65536 | 49152 | 128 | Yes | Yes | Yes | Yes |
+| `Qwen/Qwen3.6-27B` | 131072 | 65536 | 128 | Yes | Yes | Yes | Yes |
+| `Qwen/Qwen3.6-35B-A3B` | 65536 | 32768 | 128 | No | Yes | Yes | No |
+| `Qwen/Qwen3.8-27B` | 131072 | 65536 | 128 | Yes | Yes | Yes | Yes |
+| `google/gemma-4-26B-A4B-it` | 49152 | 24576 | 128 | No | Yes | Yes | No |
+| `google/gemma-4-31B-it` | 49152 | 24576 | 128 | Yes | Yes | Yes | No |
+| `google/gemma-4-31B-it-VLM` | 24576 | 12288 | 128 | Yes | Yes | Yes | Yes |
+| `meta-llama/Llama-3.3-70B-Instruct-Reference` | 24576 | 12288 | 128 | Yes | Yes | No | No |
+| `meta-llama/Llama-4-Maverick-17B-128E-Instruct` | 16384 | 24576 | 128 | No | Yes | No | No |
+| `meta-llama/Llama-4-Maverick-17B-128E-Instruct-VLM` | 16384 | 16384 | 128 | No | Yes | No | Yes |
+| `meta-llama/Llama-4-Scout-17B-16E-Instruct` | 65536 | 12288 | 128 | No | Yes | No | No |
+| `meta-llama/Llama-4-Scout-17B-16E-Instruct-VLM` | 32768 | 32768 | 128 | No | Yes | No | Yes |
+| `meta-llama/Meta-Llama-3.1-8B-Instruct-Reference` | 131072 | 65536 | 128 | Yes | Yes | No | No |
+| `openai/gpt-oss-120b` | 65536 | 32768 | 128 | No | Yes | Yes | No |
+| `openai/gpt-oss-20b` | 131072 | 65536 | 128 | No | Yes | Yes | No |
+| `nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B` | 65536 | 32768 | 128 | No | Yes | Yes | No |
+| `nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B` | 32768 | 24576 | 128 | No | Yes | Yes | Yes |
+| `deepseek-ai/DeepSeek-V3.1` | 65536 | 32768 | 16 | No | No | No | No |
+| `deepseek-ai/DeepSeek-V4-Flash` | 131072 | 32768 | 128 | No | No | Yes | No |
+| `deepseek-ai/DeepSeek-V4-Flash-0731` | 131072 | 32768 | 128 | No | No | Yes | No |
+| `zai-org/GLM-5.1` | 50688 | 25344 | 16 | No | Yes | Yes | No |
+| `zai-org/GLM-5.2` | 50688 | 25344 | 16 | No | Yes | Yes | No |
+| `zai-org/GLM-5.3` | 50688 | 25344 | 16 | No | Yes | Yes | No |
+| `moonshotai/Kimi-K2.6` | 32768 | 16384 | 16 | No | Yes | No | No |
+| `moonshotai/Kimi-K2.7-Code` | 32768 | 16384 | 16 | No | Yes | No | No |
+| `mistralai/Mixtral-8x7B-Instruct-v0.1` | 32768 | 16384 | 128 | Yes | No | No | No |
 
-### Medium Models (7B-32B)
+## LoRA Rank
 
-| Organization | Model | API String | Context (SFT) |
-|-------------|-------|-----------|---------------|
-| Qwen | Qwen3.5 27B | `Qwen/Qwen3.5-27B` | 32K |
-| Qwen | Qwen3.5 9B | `Qwen/Qwen3.5-9B` | 65K |
-| Qwen | Qwen3.5 35B A3B | `Qwen/Qwen3.5-35B-A3B` | 65K |
-| Qwen | Qwen3.6 35B A3B | `Qwen/Qwen3.6-35B-A3B` | 65K |
-| Qwen | Qwen3 32B | `Qwen/Qwen3-32B` | 41K |
-| Qwen | Qwen3 14B | `Qwen/Qwen3-14B` | 41K |
-| Qwen | Qwen3 8B | `Qwen/Qwen3-8B` | 41K |
-| Qwen | Qwen3-Next 80B A3B | `Qwen/Qwen3-Next-80B-A3B-Instruct` | 16K |
-| Qwen | Qwen3 30B A3B | `Qwen/Qwen3-30B-A3B` | 8K |
-| Qwen | Qwen2.5 32B Instruct | `Qwen/Qwen2.5-32B-Instruct` | 32K |
-| Qwen | Qwen2.5 14B Instruct | `Qwen/Qwen2.5-14B-Instruct` | 32K |
-| Qwen | Qwen2.5 7B Instruct | `Qwen/Qwen2.5-7B-Instruct` | 32K |
-| Meta | Llama 3.1 8B | `meta-llama/Meta-Llama-3.1-8B-Instruct-Reference` | 131K |
-| DeepSeek | R1 Distill Qwen 14B | `deepseek-ai/DeepSeek-R1-Distill-Qwen-14B` | 65K |
-| NVIDIA | Nemotron Nano 9B v2 | `nvidia/NVIDIA-Nemotron-Nano-9B-v2` | 32K |
-| Google | Gemma 4 31B IT | `google/gemma-4-31B-it` | 49K |
-| Google | Gemma 4 26B A4B IT | `google/gemma-4-26B-A4B-it` | 49K |
-| Google | Gemma 3 27B | `google/gemma-3-27b-it` | 49K |
-| Google | Gemma 3 12B | `google/gemma-3-12b-it` | 65K |
-| Mistral | Mixtral 8x7B | `mistralai/Mixtral-8x7B-Instruct-v0.1` | 32K |
-| Mistral | Mistral 7B v0.2 | `mistralai/Mistral-7B-Instruct-v0.2` | 32K |
-
-### Small Models (<7B)
-
-| Organization | Model | API String | Context (SFT) |
-|-------------|-------|-----------|---------------|
-| Qwen | Qwen3.5 4B | `Qwen/Qwen3.5-4B` | 131K |
-| Qwen | Qwen3.5 2B | `Qwen/Qwen3.5-2B` | 131K |
-| Qwen | Qwen3.5 0.8B | `Qwen/Qwen3.5-0.8B` | 131K |
-| Qwen | Qwen3 4B | `Qwen/Qwen3-4B` | 41K |
-| Qwen | Qwen3 1.7B | `Qwen/Qwen3-1.7B` | 41K |
-| Qwen | Qwen3 0.6B | `Qwen/Qwen3-0.6B` | 41K |
-| Meta | Llama 3.2 3B | `meta-llama/Llama-3.2-3B-Instruct` | 131K |
-| Meta | Llama 3.2 1B | `meta-llama/Llama-3.2-1B-Instruct` | 131K |
-| Google | Gemma 3 4B | `google/gemma-3-4b-it` | 131K |
-| Google | Gemma 3 1B | `google/gemma-3-1b-it` | 32K |
-| Google | Gemma 3 270M | `google/gemma-3-270m-it` | 32K |
-| Qwen | Qwen2.5 3B | `Qwen/Qwen2.5-3B-Instruct` | 32K |
-| Qwen | Qwen2.5 1.5B | `Qwen/Qwen2.5-1.5B-Instruct` | 32K |
-| DeepSeek | R1 Distill Qwen 1.5B | `deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B` | 131K |
-
-### Long-context LoRA (32K-131K)
-
-| Model | API String | Max Context |
-|-------|-----------|-------------|
-| DeepSeek R1 | `deepseek-ai/DeepSeek-R1` | 131K |
-| Llama 3.3 70B 131K | `meta-llama/Llama-3.3-70B-131k-Instruct-Reference` | 131K |
-| Llama 3.1 8B 131K | `meta-llama/Meta-Llama-3.1-8B-131k-Instruct-Reference` | 131K |
-| Llama 3.1 70B 131K | `meta-llama/Meta-Llama-3.1-70B-131k-Instruct-Reference` | 131K |
-
-Note: Long-context fine-tuning of Llama 3.1 models (32K-131K) is only supported using LoRA.
-
-### Max LoRA rank caps
-
-The `lora_r` parameter defaults to 64 but is capped per model. Setting `lora_r` above the cap returns an error.
-
-| Cap | Models |
-|-----|--------|
-| 16 | Moonshot Kimi K2 family (`Kimi-K2.5`, `Kimi-K2-Thinking`, `Kimi-K2-Instruct-0905`, `Kimi-K2-Instruct`, `Kimi-K2-Base`) |
-| 16 | Z.ai GLM-5, GLM-5.1 |
-| 16 | DeepSeek R1 / R1-0528 / V3 / V3.1 / V3-0324 (and `-Base` variants); R1-Distill variants stay at 64 |
-| 64 | All other LoRA-supported models (default) |
+If you don't set `lora_r`, the job uses the model's default rank: 16 for models with a maximum rank
+of 16, and 64 for the rest. Setting `lora_r` above the maximum returns an error.
 
 ## Full Fine-tuning
 
-Same models as LoRA, but batch sizes are generally smaller. Key full-fine-tuning-only models:
+Models marked Yes under Full also accept `lora=False`. The rest are LoRA only.
 
-| Organization | Model | API String | Context (SFT) |
-|-------------|-------|-----------|---------------|
-| DeepSeek | R1 Distill Llama 70B | `deepseek-ai/DeepSeek-R1-Distill-Llama-70B` | 24K |
-| DeepSeek | R1 Distill Qwen 14B | `deepseek-ai/DeepSeek-R1-Distill-Qwen-14B` | 65K |
-| DeepSeek | R1 Distill Qwen 1.5B | `deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B` | 131K |
-| Qwen | All Qwen3 variants | Various | 32K-41K |
-| Google | All Gemma 3 variants | Various | 32K-131K |
-| Meta | Llama 3.x variants | Various | 8K-131K |
+## Function-calling Fine-tuning
 
-## VLM Fine-tuning
-
-| Model | API String | Full | LoRA |
-|-------|-----------|------|------|
-| Qwen3-VL-8B | `Qwen/Qwen3-VL-8B-Instruct` | Yes | Yes |
-| Qwen3-VL-30B-A3B | `Qwen/Qwen3-VL-30B-A3B-Instruct` | Yes | Yes |
-| Qwen3-VL-235B | `Qwen/Qwen3-VL-235B-A22B-Instruct` | No | Yes |
-| Llama 4 Maverick VLM | `meta-llama/Llama-4-Maverick-17B-128E-Instruct-VLM` | No | Yes |
-| Llama 4 Scout VLM | `meta-llama/Llama-4-Scout-17B-16E-Instruct-VLM` | No | Yes |
-| Gemma 3 4B VLM | `google/gemma-3-4b-it-VLM` | Yes | Yes |
-| Gemma 3 12B VLM | `google/gemma-3-12b-it-VLM` | Yes | Yes |
-| Gemma 3 27B VLM | `google/gemma-3-27b-it-VLM` | Yes | Yes |
+Use a model marked Yes under Tools. `openai/gpt-oss-120b`, `openai/gpt-oss-20b`,
+`meta-llama/Llama-3.3-70B-Instruct-Reference`, and
+`meta-llama/Meta-Llama-3.1-8B-Instruct-Reference` accept only one tool call per assistant message.
+A dataset with parallel tool calls fails on them, so split the calls into sequential messages or
+choose another model.
 
 ## Reasoning Fine-tuning
 
-| Organization | Model | API String |
-|-------------|-------|-----------|
-| Qwen | Qwen3.5 family | `Qwen/Qwen3.5-*` (0.8B, 2B, 4B, 9B, 27B, 35B-A3B, 122B-A10B, 397B-A17B) |
-| Qwen | Qwen3 0.6B - 235B | `Qwen/Qwen3-*` (all sizes and base variants) |
-| Qwen | Qwen3 30B A3B | `Qwen/Qwen3-30B-A3B` (and base) |
-| Qwen | Qwen3-Next 80B Thinking | `Qwen/Qwen3-Next-80B-A3B-Thinking` |
-| Z.ai | GLM 5.1 | `zai-org/GLM-5.1` |
-| Z.ai | GLM 5 | `zai-org/GLM-5` |
-| Z.ai | GLM 4.7 | `zai-org/GLM-4.7` |
-| Z.ai | GLM 4.6 | `zai-org/GLM-4.6` |
+Use a model marked Yes under Reasoning. Always train these models on data with reasoning traces,
+because training without them can degrade the model's reasoning. If your data has no traces, choose a
+model marked No.
+
+## VLM Fine-tuning
+
+Use a model marked Yes under Vision. Gemma 4 31B and both Llama 4 models have a separate `-VLM` ID for
+image data, and the ID without the suffix is text only.
 
 ## DPO/Preference Training
 
-Same models as LoRA/Full fine-tuning. Additional parameters:
+Every model supports DPO. Additional parameters:
 - `training_method`: `"dpo"`
 - `dpo_beta`: 0.05-0.9 (default 0.1)
-- DPO context lengths are generally half of SFT context lengths
+
+## Deployability
+
+Some models can be fine-tuned but not deployed on dedicated model inference. Before training, run
+`tg models configs MODEL` and confirm that it lists at least one config. IDs that end in `-Reference`
+or `-VLM` return "not found" there, so pass the `de2_parent_model` value that the
+`/v1/fine-tunes/models/supported` response gives for the model.
 
 ## BYOM (Bring Your Own Model)
 
@@ -173,7 +122,7 @@ Fine-tune any CausalLM model from HuggingFace Hub:
 
 ```python
 job = client.fine_tuning.create(
-    model="Qwen/Qwen3-4B",               # Base template (infrastructure config)
+    model="Qwen/Qwen3.5-9B",             # Base template (infrastructure config)
     from_hf_model="my-org/my-custom-model",  # Your actual model
     training_file=file_id,
     hf_api_token="hf_xxx",               # Optional, for private repos

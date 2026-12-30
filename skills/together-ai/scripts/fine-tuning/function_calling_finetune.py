@@ -4,9 +4,14 @@ Together AI Fine-Tuning -- Function Calling Fine-Tuning (SDK 3.x)
 
 Prepare function calling training data, upload, fine-tune, and test.
 
+The sample data has a parallel tool call, which some models reject (Llama 3.1 8B,
+Llama 3.3 70B, and gpt-oss). The default model also reasons, so add a `reasoning`
+field to the assistant messages in your own data. Training without it can degrade
+the model's reasoning.
+
 Usage:
     python function_calling_finetune.py
-    python function_calling_finetune.py --training-file tools.jsonl --model Qwen/Qwen3-8B
+    python function_calling_finetune.py --training-file tools.jsonl --model Qwen/Qwen3.5-9B
     python function_calling_finetune.py --suffix fc-bot-v2
 
 Requires:
@@ -247,11 +252,17 @@ def deploy_fine_tuned_model(
         config = next((c for c in configs if c.id == config_id), None)
         if config is None:
             raise SystemExit(f"Config {config_id} is not valid for {model_object_id}")
-    elif len(configs) == 1:
-        config = configs[0]
     else:
-        available = ", ".join(c.id for c in configs) or "none"
-        raise SystemExit(f"Choose a config with --config (available: {available})")
+        # Skip configs that serve LoRA adapters on a shared base model.
+        candidates = [
+            c
+            for c in configs
+            if not any(s.key == "adapter_mode" and s.value in ("dynamic", "fixed") for s in c.selectors or [])
+        ]
+        if len(candidates) != 1:
+            available = ", ".join(c.id for c in candidates) or "none"
+            raise SystemExit(f"Choose a config with --config (available: {available})")
+        config = candidates[0]
 
     endpoint = client.endpoints.create(project_id=project_id, name=endpoint_name)
     print(f"Created endpoint: {endpoint.id} ({endpoint.name})")
@@ -289,7 +300,7 @@ def deploy_fine_tuned_model(
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Together AI function-calling fine-tuning workflow")
     parser.add_argument("--training-file", help="Path to a training JSONL file")
-    parser.add_argument("--model", default="Qwen/Qwen3-8B", help="Base model to fine-tune")
+    parser.add_argument("--model", default="Qwen/Qwen3.5-9B", help="Base model to fine-tune")
     parser.add_argument("--suffix", default="fc-bot-v1", help="Suffix for the fine-tuned model")
     parser.add_argument("--n-epochs", type=int, default=3, help="Number of training epochs")
     parser.add_argument("--learning-rate", type=float, default=1e-5, help="Training learning rate")

@@ -9,7 +9,7 @@ Best practice is to run SFT before DPO for better model quality.
 Usage:
     python dpo_workflow.py
     python dpo_workflow.py --sft-training-file sft.jsonl --dpo-training-file dpo.jsonl
-    python dpo_workflow.py --model meta-llama/Llama-3.2-3B-Instruct
+    python dpo_workflow.py --model meta-llama/Meta-Llama-3.1-8B-Instruct-Reference
     python dpo_workflow.py --endpoint-name my-dpo-endpoint --config cr_abc123
 
 Requires:
@@ -164,11 +164,17 @@ def deploy_fine_tuned_model(
         config = next((c for c in configs if c.id == config_id), None)
         if config is None:
             raise SystemExit(f"Config {config_id} is not valid for {model_object_id}")
-    elif len(configs) == 1:
-        config = configs[0]
     else:
-        available = ", ".join(c.id for c in configs) or "none"
-        raise SystemExit(f"Choose a config with --config (available: {available})")
+        # Skip configs that serve LoRA adapters on a shared base model.
+        candidates = [
+            c
+            for c in configs
+            if not any(s.key == "adapter_mode" and s.value in ("dynamic", "fixed") for s in c.selectors or [])
+        ]
+        if len(candidates) != 1:
+            available = ", ".join(c.id for c in candidates) or "none"
+            raise SystemExit(f"Choose a config with --config (available: {available})")
+        config = candidates[0]
 
     endpoint = client.endpoints.create(project_id=project_id, name=endpoint_name)
     print(f"Created endpoint: {endpoint.id} ({endpoint.name})")
@@ -217,7 +223,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--dpo-training-file", help="Path to a DPO preference JSONL file")
     parser.add_argument(
         "--model",
-        default="meta-llama/Llama-3.2-3B-Instruct",
+        default="meta-llama/Meta-Llama-3.1-8B-Instruct-Reference",
         help="Base model for both SFT and DPO",
     )
     parser.add_argument("--sft-suffix", default="sft-step", help="Suffix for the SFT warm-up job")
