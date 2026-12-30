@@ -34,6 +34,9 @@ def build_sample_requests(prompts: list[str], model: str, max_tokens: int) -> li
                 "model": model,
                 "messages": [{"role": "user", "content": prompt}],
                 "max_tokens": max_tokens,
+                # Qwen3.5 9B reasons by default, which can use up a short max_tokens. Some other
+                # models ignore this switch: see references/chat-completions/reasoning-models.md.
+                "reasoning": {"enabled": False},
             },
         }
         for index, prompt in enumerate(prompts, start=1)
@@ -57,7 +60,7 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--model",
-        default="meta-llama/Llama-3.3-70B-Instruct-Turbo",
+        default="Qwen/Qwen3.5-9B",
         help="Model to use when generating a sample batch payload",
     )
     parser.add_argument(

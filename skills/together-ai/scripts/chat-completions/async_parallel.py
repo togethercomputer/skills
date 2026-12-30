@@ -31,9 +31,10 @@ async def main() -> None:
 
     tasks = [
         client.chat.completions.create(
-            model="openai/gpt-oss-120b",
+            model="deepseek-ai/DeepSeek-V4.1-Flash-1017",
             messages=[{"role": "user", "content": prompt}],
             max_tokens=150,
+            reasoning={"enabled": False},  # reasons by default; keep the 150 tokens for the answer
         )
         for prompt in prompts
     ]
