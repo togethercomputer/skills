@@ -20,6 +20,9 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Test the sync scripts
+        run: python -m unittest discover -s scripts
+
       - name: Validate all skills
         run: python scripts/quick_validate.py skills/together-*
 

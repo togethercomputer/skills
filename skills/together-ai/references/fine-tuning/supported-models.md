@@ -38,42 +38,43 @@ curl -s https://api.together.ai/v1/fine-tunes/models/supported \
 
 ## Supported Models
 
-Every model supports LoRA with SFT and DPO. Context lengths are maximums in tokens. This table
-matches the API as of 2026-12-30.
+Every model supports LoRA with SFT and DPO. Context lengths are maximums in tokens.
 
+<!-- BEGIN_DOCS_SYNC fine-tuning-models: generated from https://docs.together.ai/docs/fine-tuning/supported-models, do not edit -->
 | API ID | Context (SFT) | Context (DPO) | Max LoRA rank | Full | Tools | Reasoning | Vision |
-|--------|---------------|---------------|---------------|------|-------|-----------|--------|
-| `Qwen/Qwen3.5-122B-A10B` | 65536 | 32768 | 128 | No | Yes | Yes | No |
-| `Qwen/Qwen3.5-27B` | 131072 | 65536 | 128 | Yes | Yes | Yes | Yes |
-| `Qwen/Qwen3.5-35B-A3B` | 65536 | 32768 | 128 | No | Yes | Yes | No |
-| `Qwen/Qwen3.5-397B-A17B` | 32768 | 16384 | 128 | No | Yes | Yes | No |
-| `Qwen/Qwen3.5-4B` | 131072 | 65536 | 128 | Yes | Yes | Yes | Yes |
-| `Qwen/Qwen3.5-9B` | 65536 | 49152 | 128 | Yes | Yes | Yes | Yes |
-| `Qwen/Qwen3.6-27B` | 131072 | 65536 | 128 | Yes | Yes | Yes | Yes |
-| `Qwen/Qwen3.6-35B-A3B` | 65536 | 32768 | 128 | No | Yes | Yes | No |
-| `Qwen/Qwen3.8-27B` | 131072 | 65536 | 128 | Yes | Yes | Yes | Yes |
-| `google/gemma-4-26B-A4B-it` | 49152 | 24576 | 128 | No | Yes | Yes | No |
-| `google/gemma-4-31B-it` | 49152 | 24576 | 128 | Yes | Yes | Yes | No |
-| `google/gemma-4-31B-it-VLM` | 24576 | 12288 | 128 | Yes | Yes | Yes | Yes |
-| `meta-llama/Llama-3.3-70B-Instruct-Reference` | 24576 | 12288 | 128 | Yes | Yes | No | No |
-| `meta-llama/Llama-4-Maverick-17B-128E-Instruct` | 16384 | 24576 | 128 | No | Yes | No | No |
-| `meta-llama/Llama-4-Maverick-17B-128E-Instruct-VLM` | 16384 | 16384 | 128 | No | Yes | No | Yes |
-| `meta-llama/Llama-4-Scout-17B-16E-Instruct` | 65536 | 12288 | 128 | No | Yes | No | No |
-| `meta-llama/Llama-4-Scout-17B-16E-Instruct-VLM` | 32768 | 32768 | 128 | No | Yes | No | Yes |
-| `meta-llama/Meta-Llama-3.1-8B-Instruct-Reference` | 131072 | 65536 | 128 | Yes | Yes | No | No |
-| `openai/gpt-oss-120b` | 65536 | 32768 | 128 | No | Yes | Yes | No |
-| `openai/gpt-oss-20b` | 131072 | 65536 | 128 | No | Yes | Yes | No |
-| `nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B` | 65536 | 32768 | 128 | No | Yes | Yes | No |
+| --- | --- | --- | --- | --- | --- | --- | --- |
 | `nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B` | 32768 | 24576 | 128 | No | Yes | Yes | Yes |
+| `nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B` | 65536 | 32768 | 128 | No | Yes | Yes | No |
+| `deepseek-ai/DeepSeek-V4-Flash-0731` | 131072 | 32768 | 128 | No | No | Yes | No |
 | `deepseek-ai/DeepSeek-V3.1` | 65536 | 32768 | 16 | No | No | No | No |
 | `deepseek-ai/DeepSeek-V4-Flash` | 131072 | 32768 | 128 | No | No | Yes | No |
-| `deepseek-ai/DeepSeek-V4-Flash-0731` | 131072 | 32768 | 128 | No | No | Yes | No |
-| `zai-org/GLM-5.1` | 50688 | 25344 | 16 | No | Yes | Yes | No |
-| `zai-org/GLM-5.2` | 50688 | 25344 | 16 | No | Yes | Yes | No |
 | `zai-org/GLM-5.3` | 50688 | 25344 | 16 | No | Yes | Yes | No |
-| `moonshotai/Kimi-K2.6` | 32768 | 16384 | 16 | No | Yes | No | No |
+| `zai-org/GLM-5.2` | 50688 | 25344 | 16 | No | Yes | Yes | No |
+| `zai-org/GLM-5.1` | 50688 | 25344 | 16 | No | Yes | Yes | No |
+| `Qwen/Qwen3.8-27B` | 131072 | 65536 | 128 | Yes | Yes | Yes | Yes |
+| `Qwen/Qwen3.6-35B-A3B` | 65536 | 32768 | 128 | No | Yes | Yes | No |
+| `Qwen/Qwen3.5-9B` | 65536 | 49152 | 128 | Yes | Yes | Yes | Yes |
+| `Qwen/Qwen3.5-4B` | 131072 | 65536 | 128 | Yes | Yes | Yes | Yes |
+| `Qwen/Qwen3.6-27B` | 131072 | 65536 | 128 | Yes | Yes | Yes | Yes |
+| `Qwen/Qwen3.5-397B-A17B` | 32768 | 16384 | 128 | No | Yes | Yes | No |
+| `Qwen/Qwen3.5-122B-A10B` | 65536 | 32768 | 128 | No | Yes | Yes | No |
+| `Qwen/Qwen3.5-35B-A3B` | 65536 | 32768 | 128 | No | Yes | Yes | No |
+| `Qwen/Qwen3.5-27B` | 131072 | 65536 | 128 | Yes | Yes | Yes | Yes |
 | `moonshotai/Kimi-K2.7-Code` | 32768 | 16384 | 16 | No | Yes | No | No |
+| `moonshotai/Kimi-K2.6` | 32768 | 16384 | 16 | No | Yes | No | No |
+| `google/gemma-4-31B-it` | 49152 | 24576 | 128 | Yes | Yes | Yes | No |
+| `google/gemma-4-31B-it-VLM` | 24576 | 12288 | 128 | Yes | Yes | Yes | Yes |
+| `google/gemma-4-26B-A4B-it` | 49152 | 24576 | 128 | No | Yes | Yes | No |
+| `openai/gpt-oss-20b` | 131072 | 65536 | 128 | No | Yes | Yes | No |
+| `openai/gpt-oss-120b` | 65536 | 32768 | 128 | No | Yes | Yes | No |
+| `meta-llama/Llama-4-Scout-17B-16E-Instruct` | 65536 | 12288 | 128 | No | Yes | No | No |
+| `meta-llama/Llama-4-Scout-17B-16E-Instruct-VLM` | 32768 | 32768 | 128 | No | Yes | No | Yes |
+| `meta-llama/Llama-4-Maverick-17B-128E-Instruct` | 16384 | 24576 | 128 | No | Yes | No | No |
+| `meta-llama/Llama-4-Maverick-17B-128E-Instruct-VLM` | 16384 | 16384 | 128 | No | Yes | No | Yes |
+| `meta-llama/Llama-3.3-70B-Instruct-Reference` | 24576 | 12288 | 128 | Yes | Yes | No | No |
+| `meta-llama/Meta-Llama-3.1-8B-Instruct-Reference` | 131072 | 65536 | 128 | Yes | Yes | No | No |
 | `mistralai/Mixtral-8x7B-Instruct-v0.1` | 32768 | 16384 | 128 | Yes | No | No | No |
+<!-- END_DOCS_SYNC fine-tuning-models -->
 
 ## LoRA Rank
 
