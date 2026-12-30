@@ -32,6 +32,12 @@ fi
 
 echo ""
 if [[ -z "$CHECK_FLAG" ]]; then
+    echo "==> Refreshing line counts in the domain guides..."
+    if ! python3 scripts/update_line_counts.py; then
+        EXIT_CODE=1
+    fi
+
+    echo ""
     echo "==> Validating all skills..."
     if ! python3 scripts/quick_validate.py skills/together-*; then
         EXIT_CODE=1

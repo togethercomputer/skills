@@ -131,8 +131,8 @@ a lead paragraph (what it is, how it bills, one `Hand-offs:` line to sibling gui
 
 `## Open next` is a table with columns `File | Lines | Contains | Open when`. Describe what is
 inside each file concretely enough that an agent can tell whether it needs it, and list long
-references by the sections they contain. `quality_check.py` warns when a stated line count drifts
-more than 25% from the file, so rerun it after editing a script or reference.
+references by the sections they contain. Leave the line counts alone: `publish.sh` updates any that
+are more than 10% off, and editing them by hand makes unrelated PRs conflict.
 
 The two Kubernetes guides (`kueue.md`, `volcano.md`) are self-contained cookbooks with inline YAML
 and no reference or script files. That is intentional — do not force them into the table shape.
@@ -142,6 +142,23 @@ and no reference or script files. That is intentional — do not force them into
 Markdown files in `references/AREA/` are loaded on demand when the agent needs deeper detail. Use these for model lists, full API specs, CLI command references, and data format documentation.
 
 For reference files over ~100 lines, include a short `## Contents` section near the top so agents can route quickly.
+
+### Generated model tables
+
+Tables between `BEGIN_DOCS_SYNC` and `END_DOCS_SYNC` comments are generated from the Together AI
+docs by `scripts/sync_docs_tables.py`. Don't edit them by hand, because the next sync overwrites
+the change. Fix the docs page named in the comment instead. The docs repo's `sync-skill-tables.yml`
+workflow runs the script when one of those pages changes on `main`, and opens or updates one PR
+here from the `auto/sync-docs-tables` branch.
+
+To update the tables yourself, run:
+
+```bash
+python scripts/sync_docs_tables.py
+```
+
+The script also lists retired models that the skill still uses. It doesn't replace them, because a
+different model can change how an example behaves.
 
 ### Scripts
 
