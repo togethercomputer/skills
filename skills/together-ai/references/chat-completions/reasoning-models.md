@@ -537,7 +537,11 @@ if (completion?.choices?.[0]?.message?.content) {
 - Avoid micromanaging reasoning steps -- let the model determine methodology
 
 ### Kimi K3
-- Temperature 1.0 for thinking mode, 0.6 for instant mode
+- Sampling band is narrow: `temperature` 0–1 (default 1.0), `top_p` 0.95–1 (default 0.95),
+  `n` must be 1, and `presence_penalty`/`frequency_penalty` must be 0. Outside that band returns
+  HTTP 400. Prefer omitting those params. Typical choices inside the band: temperature 1.0 with
+  thinking on, 0.6 with thinking off.
+- `logprobs` / `top_logprobs` are accepted; returned log probabilities include reasoning tokens.
 - Supports both reasoning and non-reasoning modes
 - Excels at multi-turn tool calling with reasoning interleaved
 
