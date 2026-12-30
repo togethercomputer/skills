@@ -311,7 +311,11 @@ response = client.fine_tuning.create(
 - Based on total tokens processed: `total_tokens x per_token_rate`
 - `total_tokens = (n_epochs x training_tokens) + (n_evals x validation_tokens)`
 - Cost varies by model size, method (LoRA vs Full), and type (SFT vs DPO)
-- No minimum price -- pay only for tokens processed
+- Each job has a model-dependent minimum charge (starts at $4.00; some large models are higher).
+  No model is exempt. Per-model minimums: https://www.together.ai/pricing#fine-tuning
+- Cancelled or early-stopped jobs bill for completed training steps and evaluations, or the
+  model's minimum charge if that is higher. Check `steps_completed` on retrieve.
+- Failed jobs are fully refunded, including any completed steps
 - Exact token count and price available after tokenization via dashboard or
   `together fine-tuning retrieve $JOB_ID`
 - Dedicated endpoint hosting charges are separate (per-minute while running)
